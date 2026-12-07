@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to a modified version of [Semantic Versioning](./README.md#updating-and-versioning).
 
+## [0.4.2](https://github.com/AxeWP/axewp-common/compare/v0.4.1...v0.4.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#101](https://github.com/AxeWP/axewp-common/issues/101)) ([207df45](https://github.com/AxeWP/axewp-common/commit/207df45a88b3348aa5f8329618430e5cec36db85))
+* **deps-dev:** bump the composer-dev-minor-patch group with 2 updates ([#97](https://github.com/AxeWP/axewp-common/issues/97)) ([efb21a6](https://github.com/AxeWP/axewp-common/commit/efb21a664dd474be2c5ccc041c0329b534459ddd))
+* **deps-dev:** bump the npm-dev-minor-patch group with 5 updates ([#99](https://github.com/AxeWP/axewp-common/issues/99)) ([c8f3287](https://github.com/AxeWP/axewp-common/commit/c8f32877eb1505382de77b241baaa44b8b39e1fc))
+
+
+### Miscellaneous Chores
+
+* **ci:** bump the github-actions-updates group with 8 updates ([#98](https://github.com/AxeWP/axewp-common/issues/98)) ([6649dac](https://github.com/AxeWP/axewp-common/commit/6649dac622e107f91028a4e4790970dd2d23bdbb))
+
 ## [0.4.1](https://github.com/AxeWP/axewp-common/compare/v0.4.0...v0.4.1) (2026-11-30)
 
 
