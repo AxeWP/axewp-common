@@ -22,12 +22,11 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\FieldsType' ) ) {
 	 */
 	abstract class FieldsType implements GraphQLType, TypeWithFields {
 		/**
-		 * Defines the GraphQL type name registered in WPGraphQL.
-		 */
-		abstract protected static function type_name(): string;
-
-		/**
-		 * Gets the GraphQL type name.
+		 * Gets the name of the GraphQL type to add the fields to.
+		 *
+		 * Unlike other types, this is not filtered by default, as it usually refers to an existing type in the GraphQL schema.
+		 *
+		 * @return non-empty-string
 		 */
 		abstract public static function get_type_name(): string;
 
