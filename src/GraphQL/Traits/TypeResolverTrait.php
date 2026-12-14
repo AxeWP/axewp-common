@@ -23,9 +23,11 @@ if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeResolverTrait' ) ) {
 	 */
 	trait TypeResolverTrait {
 		/**
-		 * Gets the name of the GraphQL type to that the interface/union resolves to.
+		 * Gets the name of the GraphQL type the value resolves to.
 		 *
 		 * @param mixed $value The value from the resolver of the parent field.
+		 *
+		 * @return ?string The type name, or null to leave the value to WPGraphQL's `graphql_{interface|union}_resolve_type` filters.
 		 */
 		abstract protected function get_resolved_type_name( $value ): ?string;
 
@@ -34,16 +36,14 @@ if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeResolverTrait' ) ) {
 		 *
 		 * @param mixed $value The value from the resolver of the parent field.
 		 *
-		 * @return TypeDef The resolved type definition.
-		 * @throws \UnexpectedValueException If the resolved type name is empty or isn't a registered type.
+		 * @return ?TypeDef The type, or null if `get_resolved_type_name()` returned no name.
+		 * @throws \UnexpectedValueException If the name isn't a registered type.
 		 */
 		protected function resolve_type( $value ) {
 			$type_name = $this->get_resolved_type_name( $value );
 
 			if ( empty( $type_name ) ) {
-				throw new \UnexpectedValueException(
-					sprintf( 'The value passed to %s failed to resolve to a valid GraphQL type', static::class )
-				);
+				return null;
 			}
 
 			$type = WPGraphQL::get_type_registry()->get_type( $type_name );

@@ -352,6 +352,53 @@ final class InterfaceTypeTest extends TestCase {
 	}
 
 	/**
+	 * Test that a value the resolver doesn't know is left to WPGraphQL's filter.
+	 */
+	public function test_unresolved_value_uses_resolve_type_filter(): void {
+		add_action(
+			'graphql_register_types',
+			static function (): void {
+				register_graphql_object_type(
+					'FilterResolvedTestObject',
+					[
+						'description' => static fn (): string => 'Filter-resolved test object',
+						'interfaces'  => [ 'ResolvingTestInterface' ],
+						'fields'      => [
+							'id' => [
+								'type'        => 'ID',
+								'description' => static fn (): string => 'The ID',
+							],
+						],
+					]
+				);
+
+				register_graphql_field(
+					'RootQuery',
+					'testInterface',
+					[
+						'type'        => 'ResolvingTestInterface',
+						'description' => static fn (): string => 'A value the filter resolves',
+						'resolve'     => static fn (): array => [ 'id' => 'test-id' ],
+					]
+				);
+			}
+		);
+		add_filter(
+			'graphql_interface_resolve_type',
+			static fn ( $type ) => $type ?? \WPGraphQL::get_type_registry()->get_type( 'FilterResolvedTestObject' )
+		);
+
+		$instance = new ResolvingInterfaceTypeTestDouble();
+		$instance->init();
+		\WPGraphQL::clear_schema();
+
+		$actual = graphql( [ 'query' => '{ testInterface { __typename id } }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+		$this->assertSame( 'FilterResolvedTestObject', $actual['data']['testInterface']['__typename'] );
+	}
+
+	/**
 	 * Test that an interface implementing other interfaces is registered correctly.
 	 */
 	public function test_interfacing_interface_type_implements_node(): void {
