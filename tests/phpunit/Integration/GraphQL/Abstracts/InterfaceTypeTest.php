@@ -16,6 +16,7 @@ use AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 use AxeWP\Common\GraphQL\Traits\TypeResolverTrait;
 use AxeWP\Common\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Interface type test double.
@@ -352,17 +353,35 @@ final class InterfaceTypeTest extends TestCase {
 	}
 
 	/**
-	 * Test that a value the resolver doesn't know is left to WPGraphQL's filter.
+	 * Data provider for interface types that leave a value unresolved.
+	 *
+	 * @return array<string, array{0:class-string<\AxeWP\Common\GraphQL\Abstracts\InterfaceType>, 1:non-empty-string}>
 	 */
-	public function test_unresolved_value_uses_resolve_type_filter(): void {
+	public static function unresolving_interface_types(): array {
+		return [
+			'default resolve_type()' => [ ConcreteInterfaceTypeTestDouble::class, 'TestInterfaceType' ],
+			'TypeResolverTrait'      => [ ResolvingInterfaceTypeTestDouble::class, 'ResolvingTestInterface' ],
+		];
+	}
+
+	/**
+	 * Test that a value the resolver doesn't know is left to WPGraphQL's filter.
+	 *
+	 * Covers both the base class's default `resolve_type()` and `TypeResolverTrait`'s, which return null for it.
+	 *
+	 * @param class-string<\AxeWP\Common\GraphQL\Abstracts\InterfaceType> $interface_class The interface type test double.
+	 * @param non-empty-string                                            $interface_name  Its GraphQL type name.
+	 */
+	#[DataProvider( 'unresolving_interface_types' )]
+	public function test_unresolved_value_uses_resolve_type_filter( string $interface_class, string $interface_name ): void {
 		add_action(
 			'graphql_register_types',
-			static function (): void {
+			static function () use ( $interface_name ): void {
 				register_graphql_object_type(
 					'FilterResolvedTestObject',
 					[
 						'description' => static fn (): string => 'Filter-resolved test object',
-						'interfaces'  => [ 'ResolvingTestInterface' ],
+						'interfaces'  => [ $interface_name ],
 						'fields'      => [
 							'id' => [
 								'type'        => 'ID',
@@ -376,7 +395,7 @@ final class InterfaceTypeTest extends TestCase {
 					'RootQuery',
 					'testInterface',
 					[
-						'type'        => 'ResolvingTestInterface',
+						'type'        => $interface_name,
 						'description' => static fn (): string => 'A value the filter resolves',
 						'resolve'     => static fn (): array => [ 'id' => 'test-id' ],
 					]
@@ -388,7 +407,7 @@ final class InterfaceTypeTest extends TestCase {
 			static fn ( $type ) => $type ?? \WPGraphQL::get_type_registry()->get_type( 'FilterResolvedTestObject' )
 		);
 
-		$instance = new ResolvingInterfaceTypeTestDouble();
+		$instance = new $interface_class();
 		$instance->init();
 		\WPGraphQL::clear_schema();
 

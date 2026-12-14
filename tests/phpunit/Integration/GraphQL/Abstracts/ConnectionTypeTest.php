@@ -12,6 +12,7 @@ namespace AxeWP\Common\Tests\Integration\GraphQL\Abstracts;
 use AxeWP\Common\GraphQL\Abstracts\ConnectionType;
 use AxeWP\Common\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Connection type test double that registers a connection with a filtered subset of its args.
@@ -139,6 +140,30 @@ final class ConnectionTypeTest extends TestCase {
 	 */
 	public function test_get_connection_args_is_public(): void {
 		$this->assertSame( [ 'includedArg' ], array_keys( ConcreteConnectionTypeTestDouble::get_connection_args( [ 'includedArg' ] ) ) );
+	}
+
+	/**
+	 * Data provider for filters that don't filter.
+	 *
+	 * @return array<string, array{0:?string[]}>
+	 */
+	public static function unfiltered_args(): array {
+		return [
+			'null'        => [ null ],
+			'empty array' => [ [] ],
+		];
+	}
+
+	/**
+	 * Verifies that without a filter, every connection arg is returned.
+	 *
+	 * An empty array counts as no filter, so it returns every arg rather than none.
+	 *
+	 * @param ?string[] $filter_by The filter passed to get_connection_args().
+	 */
+	#[DataProvider( 'unfiltered_args' )]
+	public function test_get_connection_args_without_filter_returns_all_args( ?array $filter_by ): void {
+		$this->assertSame( [ 'includedArg', 'excludedArg' ], array_keys( ConcreteConnectionTypeTestDouble::get_connection_args( $filter_by ) ) );
 	}
 
 	/**
