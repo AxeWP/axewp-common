@@ -12,12 +12,21 @@ namespace AxeWP\Common\Tests\Integration\GraphQL\Abstracts;
 use AxeWP\Common\Core\Config;
 use AxeWP\Common\GraphQL\Abstracts\MutationType;
 use AxeWP\Common\Tests\TestCase;
+use GraphQL\Type\Definition\ResolveInfo;
 use PHPUnit\Framework\Attributes\CoversClass;
+use WPGraphQL\AppContext;
 
 /**
  * Mutation type test double.
  */
 final class ConcreteMutationTypeTestDouble extends MutationType {
+	/**
+	 * How many times get_description() was called.
+	 *
+	 * @var int
+	 */
+	public static int $description_calls = 0;
+
 	/**
 	 * @return non-empty-string
 	 */
@@ -26,9 +35,18 @@ final class ConcreteMutationTypeTestDouble extends MutationType {
 	}
 
 	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
+		++self::$description_calls;
+
+		return 'Test mutation description';
+	}
+
+	/**
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	protected static function get_input_fields(): array {
+	protected function get_input_fields(): array {
 		return [
 			'input' => [
 				'type'        => 'String',
@@ -40,7 +58,7 @@ final class ConcreteMutationTypeTestDouble extends MutationType {
 	/**
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	protected static function get_output_fields(): array {
+	protected function get_output_fields(): array {
 		return [
 			'result' => [
 				'type'        => 'String',
@@ -50,10 +68,10 @@ final class ConcreteMutationTypeTestDouble extends MutationType {
 	}
 
 	/**
-	 * @return callable(array{input:string}):array{result:string}
+	 * {@inheritDoc}
 	 */
-	protected static function mutate_and_get_payload(): callable {
-		return static fn ( array $input ): array => [ 'result' => 'received:' . $input['input'] ];
+	protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array {
+		return [ 'result' => 'received:' . $input['input'] ];
 	}
 }
 
@@ -74,6 +92,8 @@ final class MutationTypeTest extends TestCase {
 		$settings                                 = get_option( 'graphql_general_settings', [] );
 		$settings['public_introspection_enabled'] = 'on';
 		update_option( 'graphql_general_settings', $settings );
+
+		ConcreteMutationTypeTestDouble::$description_calls = 0;
 
 		$instance = new ConcreteMutationTypeTestDouble();
 		$instance->init();
@@ -119,15 +139,20 @@ final class MutationTypeTest extends TestCase {
 	}
 
 	/**
-	 * Verifies a mutation without a description gets WPGraphQL's default one.
+	 * Verifies the mutation description is only built when it's requested.
 	 */
-	public function test_mutation_without_description_gets_default_description(): void {
+	public function test_mutation_description_is_lazy(): void {
+		$actual = graphql( [ 'query' => '{ __typename }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+		$this->assertSame( 0, ConcreteMutationTypeTestDouble::$description_calls, 'The description should not be built for an unrelated query.' );
+
 		$actual = graphql( [ 'query' => '{ __schema { mutationType { fields { name description } } } }' ] );
 
 		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
 
 		$fields = array_column( $actual['data']['__schema']['mutationType']['fields'], 'description', 'name' );
 
-		$this->assertSame( 'The TestMutation mutation', $fields['testMutation'] );
+		$this->assertSame( 'Test mutation description', $fields['testMutation'] );
 	}
 }

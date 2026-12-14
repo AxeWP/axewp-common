@@ -23,7 +23,7 @@ final class TypeResolverTraitTestDouble {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_resolved_type_name( $value ): ?string {
+	protected function get_resolved_type_name( $value ): ?string {
 		return is_array( $value ) ? ( $value['type'] ?? null ) : null;
 	}
 
@@ -33,8 +33,8 @@ final class TypeResolverTraitTestDouble {
 	 * @param mixed $value The value to resolve.
 	 * @return mixed The resolved type definition.
 	 */
-	public static function call_resolve_type( $value ) {
-		return self::resolve_type( $value );
+	public function call_resolve_type( $value ) {
+		return $this->resolve_type( $value );
 	}
 }
 
@@ -50,7 +50,7 @@ class TypeResolverTraitTest extends TestCase {
 		// Force the type registry to initialize by building the schema.
 		WPGraphQL::get_schema();
 
-		$resolved = TypeResolverTraitTestDouble::call_resolve_type( [ 'type' => 'String' ] );
+		$resolved = ( new TypeResolverTraitTestDouble() )->call_resolve_type( [ 'type' => 'String' ] );
 
 		$this->assertIsObject( $resolved );
 		$this->assertSame( 'String', $resolved->name );
@@ -63,7 +63,7 @@ class TypeResolverTraitTest extends TestCase {
 		$this->expectException( \UnexpectedValueException::class );
 		$this->expectExceptionMessage( 'failed to resolve' );
 
-		TypeResolverTraitTestDouble::call_resolve_type( [] );
+		( new TypeResolverTraitTestDouble() )->call_resolve_type( [] );
 	}
 
 	/**
@@ -75,6 +75,6 @@ class TypeResolverTraitTest extends TestCase {
 		$this->expectException( \UnexpectedValueException::class );
 		$this->expectExceptionMessage( 'NotARegisteredType' );
 
-		TypeResolverTraitTestDouble::call_resolve_type( [ 'type' => 'NotARegisteredType' ] );
+		( new TypeResolverTraitTestDouble() )->call_resolve_type( [ 'type' => 'NotARegisteredType' ] );
 	}
 }

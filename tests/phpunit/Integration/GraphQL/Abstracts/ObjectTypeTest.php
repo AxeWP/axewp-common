@@ -17,6 +17,53 @@ use AxeWP\Common\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
+ * Object type test double that counts calls to its description and fields.
+ */
+final class LazyObjectTypeTestDouble extends ObjectType {
+	/**
+	 * How many times get_description() and get_fields() were called.
+	 *
+	 * @var array{description:int,fields:int}
+	 */
+	public static array $calls = [
+		'description' => 0,
+		'fields'      => 0,
+	];
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected static function type_name(): string {
+		return 'LazyTestObjectType';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
+		++self::$calls['description'];
+
+		return 'Lazy test object type';
+	}
+
+	/**
+	 * Get fields.
+	 *
+	 * @return array<string,array{type:string,description:callable():string}>
+	 */
+	public function get_fields(): array {
+		++self::$calls['fields'];
+
+		return [
+			'id' => [
+				'type'        => 'ID',
+				'description' => static fn (): string => 'The ID',
+			],
+		];
+	}
+}
+
+/**
  * Concrete test double for ObjectType.
  */
 final class ConcreteObjectTypeTestDouble extends ObjectType {
@@ -30,7 +77,7 @@ final class ConcreteObjectTypeTestDouble extends ObjectType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Test object type';
 	}
 
@@ -39,7 +86,7 @@ final class ConcreteObjectTypeTestDouble extends ObjectType {
 	 *
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'id' => [
 				'type'        => 'ID',
@@ -63,7 +110,7 @@ final class ConnectingObjectTypeTestDouble extends ObjectType implements TypeWit
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Connecting test object type';
 	}
 
@@ -72,7 +119,7 @@ final class ConnectingObjectTypeTestDouble extends ObjectType implements TypeWit
 	 *
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'id' => [
 				'type'        => 'ID',
@@ -86,7 +133,7 @@ final class ConnectingObjectTypeTestDouble extends ObjectType implements TypeWit
 	 *
 	 * @return array<string,array{toType:string,description:callable():string}>
 	 */
-	public static function get_connections(): array {
+	public function get_connections(): array {
 		return [
 			'children' => [
 				'toType'      => 'ChildNode',
@@ -110,7 +157,7 @@ final class InterfacingObjectTypeTestDouble extends ObjectType implements TypeWi
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Interfacing test object type';
 	}
 
@@ -119,7 +166,7 @@ final class InterfacingObjectTypeTestDouble extends ObjectType implements TypeWi
 	 *
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'id' => [
 				'type'        => 'ID',
@@ -133,7 +180,7 @@ final class InterfacingObjectTypeTestDouble extends ObjectType implements TypeWi
 	 *
 	 * @return string[]
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [ 'Node' ];
 	}
 }
@@ -201,6 +248,32 @@ class ObjectTypeTest extends TestCase {
 
 		$field_names = array_column( $type['fields'], 'name' );
 		$this->assertContains( 'id', $field_names );
+	}
+
+	/**
+	 * Test that the description and fields are only built when the type is used.
+	 */
+	public function test_object_type_description_and_fields_are_lazy(): void {
+		LazyObjectTypeTestDouble::$calls = [
+			'description' => 0,
+			'fields'      => 0,
+		];
+
+		$instance = new LazyObjectTypeTestDouble();
+		$instance->init();
+		\WPGraphQL::clear_schema();
+
+		$actual = graphql( [ 'query' => '{ __typename }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+		$this->assertSame( 0, LazyObjectTypeTestDouble::$calls['description'], 'The description should not be built for an unrelated query.' );
+		$this->assertSame( 0, LazyObjectTypeTestDouble::$calls['fields'], 'The fields should not be built for an unrelated query.' );
+
+		$actual = graphql( [ 'query' => '{ __type(name: "LazyTestObjectType") { description fields { name } } }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+		$this->assertSame( 'Lazy test object type', $actual['data']['__type']['description'] );
+		$this->assertContains( 'id', array_column( $actual['data']['__type']['fields'], 'name' ) );
 	}
 
 	/**

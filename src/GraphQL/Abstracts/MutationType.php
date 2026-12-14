@@ -9,6 +9,9 @@ declare( strict_types = 1 );
 
 namespace AxeWP\Common\GraphQL\Abstracts;
 
+use GraphQL\Type\Definition\ResolveInfo;
+use WPGraphQL\AppContext;
+
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
@@ -38,11 +41,11 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 	 * }
 	 *
 	 * @phpstan-type MutationTypeConfig array{
-	 *   description?:callable():string,
+	 *   description:callable():string,
 	 *   eagerlyLoadType:bool,
 	 *   inputFields:array<string,MutationInputFieldConfig>,
 	 *   outputFields:array<string,MutationOutputFieldConfig>,
-	 *   mutateAndGetPayload:callable,
+	 *   mutateAndGetPayload:callable(array<string,mixed>,\WPGraphQL\AppContext,\GraphQL\Type\Definition\ResolveInfo):array<string,mixed>,
 	 * }
 	 *
 	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<MutationTypeConfig>
@@ -55,33 +58,31 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 		 *
 		 * @return array<string,MutationInputFieldConfig>
 		 */
-		abstract protected static function get_input_fields(): array;
+		abstract protected function get_input_fields(): array;
 
 		/**
 		 * Gets the fields for the type.
 		 *
 		 * @return array<string,MutationOutputFieldConfig>
 		 */
-		abstract protected static function get_output_fields(): array;
+		abstract protected function get_output_fields(): array;
 
 		/**
-		 * Defines the mutation data modification closure.
+		 * Resolves the mutation: modifies the data and returns the payload for the output fields.
+		 *
+		 * @param array<string,mixed>                  $input   The mutation input.
+		 * @param \WPGraphQL\AppContext                $context The AppContext passed down the resolve tree.
+		 * @param \GraphQL\Type\Definition\ResolveInfo $info    The ResolveInfo passed down the resolve tree.
+		 *
+		 * @return array<string,mixed> The payload.
 		 */
-		abstract protected static function mutate_and_get_payload(): callable;
+		abstract protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array;
 
 		/**
 		 * Register mutations to the GraphQL Schema.
 		 */
 		public function register(): void {
-			register_graphql_mutation( static::get_type_name(), static::get_type_config() );
-		}
-
-		/**
-		 * {@inheritDoc}
-		 */
-		protected static function get_description(): string {
-			// Descriptions are inside the mutation.
-			return '';
+			register_graphql_mutation( static::get_type_name(), $this->get_type_config() );
 		}
 
 		/**
@@ -89,18 +90,22 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 		 *
 		 * @return MutationTypeConfig
 		 */
-		protected static function get_type_config(): array {
+		protected function get_type_config(): array {
 			$config                        = parent::get_type_config();
-			$config['inputFields']         = static::get_input_fields();
-			$config['outputFields']        = static::get_output_fields();
-			$config['mutateAndGetPayload'] = static::mutate_and_get_payload();
-
-			// WPGraphQL only falls back to its default mutation description when there's none.
-			if ( '' === static::get_description() ) {
-				unset( $config['description'] );
-			}
+			$config['inputFields']         = $this->get_input_fields();
+			$config['outputFields']        = $this->get_output_fields();
+			$config['mutateAndGetPayload'] = $this->mutate_and_get_payload( ... );
 
 			return $config;
+		}
+
+		/**
+		 * {@inheritDoc}
+		 *
+		 * WPGraphQL doesn't lazy-load mutations and ignores `eagerlyLoadType` for them, so this can't be overridden.
+		 */
+		final protected function should_load_eagerly(): bool {
+			return false;
 		}
 	}
 }

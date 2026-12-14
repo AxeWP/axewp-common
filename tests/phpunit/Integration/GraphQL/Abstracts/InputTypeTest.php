@@ -19,6 +19,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 final class ConcreteInputTypeTestDouble extends InputType {
 	/**
+	 * How many times get_fields() was called.
+	 *
+	 * @var int
+	 */
+	public static int $fields_calls = 0;
+
+	/**
 	 * {@inheritDoc}
 	 */
 	protected static function type_name(): string {
@@ -28,7 +35,7 @@ final class ConcreteInputTypeTestDouble extends InputType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Test input type';
 	}
 
@@ -37,7 +44,9 @@ final class ConcreteInputTypeTestDouble extends InputType {
 	 *
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
+		++self::$fields_calls;
+
 		return [
 			'name' => [
 				'type'        => 'String',
@@ -64,6 +73,8 @@ class InputTypeTest extends TestCase {
 		$settings                                 = get_option( 'graphql_general_settings', [] );
 		$settings['public_introspection_enabled'] = 'on';
 		update_option( 'graphql_general_settings', $settings );
+
+		ConcreteInputTypeTestDouble::$fields_calls = 0;
 
 		$instance = new ConcreteInputTypeTestDouble();
 		$instance->init();
@@ -112,5 +123,15 @@ class InputTypeTest extends TestCase {
 
 		$field_names = array_column( $type['inputFields'], 'name' );
 		$this->assertContains( 'name', $field_names );
+	}
+
+	/**
+	 * Test that the fields are only built when the type is used.
+	 */
+	public function test_input_type_fields_are_lazy(): void {
+		$actual = graphql( [ 'query' => '{ __typename }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+		$this->assertSame( 0, ConcreteInputTypeTestDouble::$fields_calls, 'The fields should not be built for an unrelated query.' );
 	}
 }

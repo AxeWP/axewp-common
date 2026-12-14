@@ -11,6 +11,8 @@ namespace AxeWP\Common\Tests\Integration\GraphQL\Abstracts;
 
 use AxeWP\Common\Core\Config;
 use AxeWP\Common\GraphQL\Abstracts\InterfaceType;
+use AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
+use AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 use AxeWP\Common\GraphQL\Traits\TypeResolverTrait;
 use AxeWP\Common\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,14 +31,14 @@ final class ConcreteInterfaceTypeTestDouble extends InterfaceType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Test interface type';
 	}
 
 	/**
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'id' => [
 				'type'        => 'ID',
@@ -62,14 +64,14 @@ final class ResolvingInterfaceTypeTestDouble extends InterfaceType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Resolving interface';
 	}
 
 	/**
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'id' => [
 				'type'        => 'ID',
@@ -83,7 +85,7 @@ final class ResolvingInterfaceTypeTestDouble extends InterfaceType {
 	 *
 	 * @param mixed $value Source value passed to the resolver.
 	 */
-	protected static function get_resolved_type_name( $value ): ?string {
+	protected function get_resolved_type_name( $value ): ?string {
 		return is_array( $value ) ? ( $value['type'] ?? null ) : null;
 	}
 }
@@ -91,7 +93,7 @@ final class ResolvingInterfaceTypeTestDouble extends InterfaceType {
 /**
  * Interfacing interface type test double.
  */
-final class InterfacingInterfaceTypeTestDouble extends InterfaceType {
+final class InterfacingInterfaceTypeTestDouble extends InterfaceType implements TypeWithInterfaces {
 	/**
 	 * @return non-empty-string
 	 */
@@ -102,14 +104,14 @@ final class InterfacingInterfaceTypeTestDouble extends InterfaceType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Interfacing interface';
 	}
 
 	/**
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'id' => [
 				'type'        => 'ID',
@@ -121,8 +123,51 @@ final class InterfacingInterfaceTypeTestDouble extends InterfaceType {
 	/**
 	 * @return string[]
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [ 'Node' ];
+	}
+}
+
+/**
+ * Interface type test double that implements TypeWithConnections.
+ */
+final class ConnectingInterfaceTypeTestDouble extends InterfaceType implements TypeWithConnections {
+	/**
+	 * {@inheritDoc}
+	 */
+	protected static function type_name(): string {
+		return 'ConnectingTestInterface';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
+		return 'Connecting test interface';
+	}
+
+	/**
+	 * @return array<string,array{type:string,description:callable():string}>
+	 */
+	public function get_fields(): array {
+		return [
+			'id' => [
+				'type'        => 'ID',
+				'description' => static fn (): string => 'The ID',
+			],
+		];
+	}
+
+	/**
+	 * @return array<string,array{toType:string,description:callable():string}>
+	 */
+	public function get_connections(): array {
+		return [
+			'children' => [
+				'toType'      => 'InterfaceChildNode',
+				'description' => static fn (): string => 'Child nodes',
+			],
+		];
 	}
 }
 
@@ -270,6 +315,40 @@ final class InterfaceTypeTest extends TestCase {
 		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
 		$this->assertSame( 'ResolvingTestObject', $actual['data']['resolvingTestInterface']['__typename'] );
 		$this->assertSame( 'test-id', $actual['data']['resolvingTestInterface']['id'] );
+	}
+
+	/**
+	 * Test that an interface with connections registers the connection field.
+	 */
+	public function test_interface_type_with_connections_has_connection_field(): void {
+		// Register the target type for the connection.
+		add_action(
+			'graphql_register_types',
+			static function (): void {
+				register_graphql_object_type(
+					'InterfaceChildNode',
+					[
+						'description' => static fn (): string => 'A child node',
+						'fields'      => [
+							'id' => [
+								'type'        => 'ID',
+								'description' => static fn (): string => 'The ID',
+							],
+						],
+					]
+				);
+			}
+		);
+
+		$instance = new ConnectingInterfaceTypeTestDouble();
+		$instance->init();
+		\WPGraphQL::clear_schema();
+
+		$actual = graphql( [ 'query' => '{ __type(name: "ConnectingTestInterface") { kind fields { name } } }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+		$this->assertSame( 'INTERFACE', $actual['data']['__type']['kind'] );
+		$this->assertContains( 'children', array_column( $actual['data']['__type']['fields'], 'name' ) );
 	}
 
 	/**

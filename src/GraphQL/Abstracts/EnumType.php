@@ -41,13 +41,13 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\EnumType' ) ) {
 		 *
 		 * @return array<string,EnumValueConfig>
 		 */
-		abstract protected static function get_values(): array;
+		abstract protected function get_values(): array;
 
 		/**
 		 * {@inheritDoc}
 		 */
 		public function register(): void {
-			register_graphql_enum_type( static::get_type_name(), static::get_type_config() );
+			register_graphql_enum_type( static::get_type_name(), $this->get_type_config() );
 		}
 
 		/**
@@ -55,10 +55,10 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\EnumType' ) ) {
 		 *
 		 * @return EnumTypeConfig
 		 */
-		protected static function get_type_config(): array {
+		protected function get_type_config(): array {
 			$config = parent::get_type_config();
 
-			$config['values'] = static::get_values();
+			$config['values'] = $this->get_values();
 
 			return $config;
 		}

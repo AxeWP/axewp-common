@@ -28,6 +28,15 @@ final class TypeNameTraitTestDouble {
 	protected static function type_name(): string {
 		return 'ExampleType';
 	}
+
+	/**
+	 * Exposes prefix_type_name() to the tests.
+	 *
+	 * @param non-empty-string $type_name The unprefixed GraphQL type name.
+	 */
+	public static function prefix_for_test( string $type_name ): string {
+		return self::prefix_type_name( $type_name );
+	}
 }
 
 /**
@@ -67,5 +76,13 @@ class TypeNameTraitTest extends TestCase {
 	public function test_get_type_name_applies_filter_prefix(): void {
 		add_filter( 'test_graphql_type_prefix', static fn (): string => 'Prefixed' );
 		$this->assertSame( 'PrefixedExampleType', TypeNameTraitTestDouble::get_type_name() );
+	}
+
+	/**
+	 * Test that prefix_type_name applies the type prefix filter to a type name that doesn't come from type_name().
+	 */
+	public function test_prefix_type_name_applies_filter_prefix(): void {
+		add_filter( 'test_graphql_type_prefix', static fn (): string => 'Prefixed' );
+		$this->assertSame( 'PrefixedVariantType', TypeNameTraitTestDouble::prefix_for_test( 'VariantType' ) );
 	}
 }

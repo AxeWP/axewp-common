@@ -28,14 +28,14 @@ final class ConcreteUnionTypeTestDouble extends UnionType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Test union type';
 	}
 
 	/**
 	 * @return string[]
 	 */
-	protected static function get_possible_types(): array {
+	protected function get_possible_types(): array {
 		return [ 'TypeA', 'TypeB' ];
 	}
 
@@ -44,7 +44,7 @@ final class ConcreteUnionTypeTestDouble extends UnionType {
 	 *
 	 * @param mixed $value Source value passed to the resolver.
 	 */
-	protected static function get_resolved_type_name( $value ): ?string {
+	protected function get_resolved_type_name( $value ): ?string {
 		return is_array( $value ) ? ( $value['type'] ?? null ) : null;
 	}
 }

@@ -33,7 +33,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\Type' ) ) {
 		/**
 		 * Gets the GraphQL type description.
 		 */
-		abstract protected static function get_description(): string;
+		abstract protected function get_description(): string;
 
 		/**
 		 * {@inheritDoc}
@@ -47,10 +47,10 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\Type' ) ) {
 		 *
 		 * @return TypeConfig&BaseTypeConfig
 		 */
-		protected static function get_type_config(): array {
+		protected function get_type_config(): array {
 			return [
-				'description'     => static fn (): string => static::get_description(),
-				'eagerlyLoadType' => static::should_load_eagerly(),
+				'description'     => $this->get_description( ... ),
+				'eagerlyLoadType' => $this->should_load_eagerly(),
 			];
 		}
 
@@ -59,7 +59,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\Type' ) ) {
 		 *
 		 * Eager load should only be necessary for types that nothing references directly, e.g. object types only reachable through an interface.
 		 */
-		protected static function should_load_eagerly(): bool {
+		protected function should_load_eagerly(): bool {
 			return false;
 		}
 	}

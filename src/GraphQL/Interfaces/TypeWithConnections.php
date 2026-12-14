@@ -42,6 +42,6 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithConnecti
 		 *
 		 * @return array<string,ConnectionConfig>
 		 */
-		public static function get_connections(): array;
+		public function get_connections(): array;
 	}
 }

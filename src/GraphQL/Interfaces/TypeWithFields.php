@@ -41,6 +41,6 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithFields' 
 		 *
 		 * @return array<string,FieldConfig>
 		 */
-		public static function get_fields(): array;
+		public function get_fields(): array;
 	}
 }
