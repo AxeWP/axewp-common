@@ -12,7 +12,7 @@ namespace AxeWP\Common\GraphQL\Abstracts;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\EnumType' ) ) {
+if ( ! class_exists( EnumType::class ) ) {
 
 	/**
 	 * Class - EnumType

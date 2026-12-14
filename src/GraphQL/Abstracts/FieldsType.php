@@ -15,7 +15,7 @@ use AxeWP\Common\GraphQL\Interfaces\TypeWithFields;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\FieldsType' ) ) {
+if ( ! class_exists( FieldsType::class ) ) {
 
 	/**
 	 * Class - FieldsType

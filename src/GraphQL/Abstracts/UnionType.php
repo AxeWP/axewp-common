@@ -14,22 +14,23 @@ use AxeWP\Common\GraphQL\Traits\TypeResolverTrait;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\UnionType' ) ) {
+if ( ! class_exists( UnionType::class ) ) {
 
 	/**
 	 * Class - UnionType
 	 *
 	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
+	 * @phpstan-import-type TypeDef from \WPGraphQL\Registry\TypeRegistry
 	 *
 	 * @phpstan-type UnionTypeConfig array{
 	 *   description?: callable(): string,
 	 *   eagerlyLoadType?: bool,
 	 *   typeNames: string[],
-	 *   resolveType?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   resolveType?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): ?TypeDef,
 	 *   resolveValue?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
 	 * }
 	 *
-	 * @phpstan-type UnionTypeConfigResult UnionTypeConfig&BaseTypeConfig&array{resolveType: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed}
+	 * @phpstan-type UnionTypeConfigResult UnionTypeConfig&BaseTypeConfig&array{resolveType: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): ?TypeDef}
 	 *
 	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<UnionTypeConfig>
 	 */

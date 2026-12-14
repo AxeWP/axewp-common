@@ -16,7 +16,7 @@ use AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ObjectType' ) ) {
+if ( ! class_exists( ObjectType::class ) ) {
 
 	/**
 	 * Class - ObjectType

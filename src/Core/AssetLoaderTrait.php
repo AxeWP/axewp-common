@@ -12,7 +12,7 @@ namespace AxeWP\Common\Core;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
+if ( ! trait_exists( AssetLoaderTrait::class ) ) {
 	/**
 	 * Trait - AssetLoaderTrait
 	 */
@@ -23,21 +23,21 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
 		 *
 		 * @var string
 		 */
-		private string $assets_dir;
+		private readonly string $assets_dir;
 
 		/**
 		 * Plugin directory path.
 		 *
 		 * @var string
 		 */
-		private string $plugin_dir;
+		private readonly string $plugin_dir;
 
 		/**
 		 * Plugin URL.
 		 *
 		 * @var string
 		 */
-		private string $plugin_url;
+		private readonly string $plugin_url;
 
 		/**
 		 * Register a script.
@@ -46,9 +46,12 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
 		 * @param string           $filename  Path of the script relative to js directory, excluding the .js extension.
 		 * @param string[]         $deps      Optional. Registered script handles this script depends on, in addition to the dependencies of the asset file.
 		 * @param ?string          $ver       Optional. String specifying script version number, if not set, the version will be inherited from the asset file.
-		 * @param bool             $in_footer Optional. Whether to enqueue the script before </body> instead of in the <head>.
+		 * @param array|bool       $args      Optional. The `$args` of wp_register_script(): `strategy`, `in_footer` and `fetchpriority`.
+		 *                                    `in_footer` defaults to true. A bool is shorthand for `in_footer`.
+		 *
+		 * @phpstan-param bool|array{in_footer?: bool, strategy?: 'async'|'defer', fetchpriority?: 'low'|'auto'|'high'} $args
 		 */
-		private function register_script( string $handle, string $filename, array $deps = [], ?string $ver = null, bool $in_footer = true ): bool {
+		private function register_script( string $handle, string $filename, array $deps = [], ?string $ver = null, array|bool $args = true ): bool {
 			$asset = $this->get_asset_file( $filename, 'js' );
 			// Bail if the script or its asset file does not exist or is invalid.
 
@@ -59,13 +62,14 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
 			$asset_src = sprintf( '%s/%s.js', $this->plugin_url . untrailingslashit( $this->assets_dir ), $filename );
 			$deps      = array_values( array_unique( array_merge( $asset['dependencies'] ?? [], $deps ) ) );
 			$version   = $ver ?? $asset['version'];
+			$args      = is_array( $args ) ? $args + [ 'in_footer' => true ] : [ 'in_footer' => $args ];
 
 			return wp_register_script(
 				$handle,
 				$asset_src,
 				$deps,
 				$version ?: false,
-				$in_footer
+				$args
 			);
 		}
 
@@ -103,15 +107,16 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
 		/**
 		 * Register a script module.
 		 *
-		 * @param non-empty-string                                      $handle   Name of the script module. Should be unique.
-		 * @param string                                                $filename Path of the module relative to the js directory, excluding the .js extension.
-		 * @param array<int, string|array{id: string, import?: string}> $deps     Optional. Module dependencies — each a module-ID string or an [id, import] array. If not set, the dependencies will be inherited from the asset file.
-		 * @param ?string                                               $ver      Optional. String specifying module version number, if not set, the version will be inherited from the asset file.
+		 * @param non-empty-string                                             $handle   Name of the script module. Should be unique.
+		 * @param string                                                       $filename Path of the module relative to the js directory, excluding the .js extension.
+		 * @param array<int, string|array{id: string, import?: string}>        $deps     Optional. Module dependencies — each a module-ID string or an [id, import] array. If not set, the dependencies will be inherited from the asset file.
+		 * @param ?string                                                      $ver      Optional. String specifying module version number, if not set, the version will be inherited from the asset file.
+		 * @param array{in_footer?: bool, fetchpriority?: 'low'|'auto'|'high'} $args Optional. The `$args` of wp_register_script_module().
 		 *
 		 * @return bool False if the module or its asset file does not exist or is invalid; otherwise true. (wp_register_script_module()
 		 *              returns void, so success past that point cannot be reported.)
 		 */
-		private function register_script_module( string $handle, string $filename, array $deps = [], ?string $ver = null ): bool {
+		private function register_script_module( string $handle, string $filename, array $deps = [], ?string $ver = null, array $args = [] ): bool {
 			$asset = $this->get_asset_file( $filename, 'js' );
 
 			if ( ! $asset ) {
@@ -126,7 +131,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
 				$deps ?: ( $asset['dependencies'] ?? [] )
 			);
 
-			wp_register_script_module( $handle, $asset_src, $deps, $version ?: false );
+			wp_register_script_module( $handle, $asset_src, $deps, $version ?: false, $args );
 
 			return true;
 		}
@@ -194,9 +199,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Core\\AssetLoaderTrait' ) ) {
 			}
 
 			// Fallback to the asset's own filemtime if no version is set in the asset file.
-			if ( ! isset( $asset['version'] ) ) {
-				$asset['version'] = (string) filemtime( $asset_path );
-			}
+			$asset['version'] ??= (string) filemtime( $asset_path );
 
 			return $asset;
 		}

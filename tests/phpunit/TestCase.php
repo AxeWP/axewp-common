@@ -65,7 +65,7 @@ abstract class TestCase extends WP_UnitTestCase {
 			if ( ! empty( $matches[1] ) ) {
 				$annotations[ $tag ] = array_values(
 					array_filter(
-						array_map( 'trim', $matches[1] ),
+						array_map( trim( ... ), $matches[1] ),
 						static fn ( string $value ): bool => '' !== $value
 					)
 				);

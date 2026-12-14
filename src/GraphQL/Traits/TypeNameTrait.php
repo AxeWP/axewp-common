@@ -14,7 +14,7 @@ use AxeWP\Common\Core\Config;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeNameTrait' ) ) {
+if ( ! trait_exists( TypeNameTrait::class ) ) {
 
 	/**
 	 * Trait - TypeNameTrait

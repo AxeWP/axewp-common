@@ -16,7 +16,7 @@ use AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
+if ( ! class_exists( InterfaceType::class ) ) {
 
 	/**
 	 * Class - InterfaceType
@@ -24,18 +24,19 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
 	 * @phpstan-import-type ConnectionConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithConnections
 	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
+	 * @phpstan-import-type TypeDef from \WPGraphQL\Registry\TypeRegistry
 	 *
 	 * @phpstan-type InterfaceTypeConfig array{
 	 *   description?: callable(): string,
 	 *   eagerlyLoadType?: bool,
 	 *   fields: callable(): array<string,FieldConfig>,
-	 *   resolveType?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   resolveType?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): ?TypeDef,
 	 *   resolveValue?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
 	 *   interfaces?: string[],
 	 *   connections?: array<string,ConnectionConfig>,
 	 * }
 	 *
-	 * @phpstan-type InterfaceTypeConfigResult InterfaceTypeConfig&BaseTypeConfig&array{resolveType: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed}
+	 * @phpstan-type InterfaceTypeConfigResult InterfaceTypeConfig&BaseTypeConfig&array{resolveType: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): ?TypeDef}
 	 *
 	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<InterfaceTypeConfig>
 	 */
@@ -54,9 +55,9 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 		 *
 		 * @param mixed $value The value from the resolver of the parent field.
 		 *
-		 * @return mixed The resolved GraphQL type, or null.
+		 * @return ?TypeDef The resolved GraphQL type, or null.
 		 */
-		protected function resolve_type( $value ) {
+		protected function resolve_type( $value ): (\GraphQL\Type\Definition\Type&\GraphQL\Type\Definition\NamedType)|null {
 			return null;
 		}
 

@@ -15,7 +15,7 @@ namespace AxeWP\Common\Contracts\Traits;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! trait_exists( '\\AxeWP\\Common\\Contracts\\Traits\\Singleton' ) ) {
+if ( ! trait_exists( Singleton::class ) ) {
 	/**
 	 * Singleton trait.
 	 */
@@ -25,7 +25,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Contracts\\Traits\\Singleton' ) ) {
 		 *
 		 * @var ?static
 		 */
-		protected static $instance;
+		protected static ?self $instance = null;
 
 		/**
 		 * The single constructor.
@@ -40,9 +40,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Contracts\\Traits\\Singleton' ) ) {
 		 * Get the instance of the class.
 		 */
 		public static function get_instance(): static {
-			if ( ! isset( static::$instance ) ) {
-				static::$instance = new static();
-			}
+			static::$instance ??= new static();
 
 			return static::$instance;
 		}
@@ -52,7 +50,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Contracts\\Traits\\Singleton' ) ) {
 		 *
 		 * @throws \LogicException Always. Singletons cannot be cloned.
 		 */
-		final public function __clone() {
+		final public function __clone(): never {
 			_doing_it_wrong(
 				__FUNCTION__,
 				sprintf(
@@ -70,7 +68,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\Contracts\\Traits\\Singleton' ) ) {
 		 *
 		 * @throws \LogicException Always. Singletons cannot be deserialized.
 		 */
-		final public function __wakeup() {
+		final public function __wakeup(): never {
 			_doing_it_wrong(
 				__FUNCTION__,
 				sprintf(

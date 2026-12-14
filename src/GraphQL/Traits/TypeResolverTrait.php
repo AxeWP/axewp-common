@@ -14,7 +14,7 @@ use WPGraphQL;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeResolverTrait' ) ) {
+if ( ! trait_exists( TypeResolverTrait::class ) ) {
 
 	/**
 	 * Trait - TypeResolverTrait
@@ -39,7 +39,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeResolverTrait' ) ) {
 		 * @return ?TypeDef The type, or null if `get_resolved_type_name()` returned no name.
 		 * @throws \UnexpectedValueException If the name isn't a registered type.
 		 */
-		protected function resolve_type( $value ) {
+		protected function resolve_type( $value ): (\GraphQL\Type\Definition\Type&\GraphQL\Type\Definition\NamedType)|null {
 			$type_name = $this->get_resolved_type_name( $value );
 
 			if ( empty( $type_name ) ) {
