@@ -20,33 +20,31 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 	/**
 	 * Class - MutationType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
+	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type FieldAuthConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type InputFieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithInputFields
+	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
 	 *
-	 * @phpstan-type MutationInputFieldConfig array{
-	 *   type:string|array<string,string|array<string,string|array<string,string>>>,
-	 *   description:callable():string,
-	 *   defaultValue?:string
-	 * }
+	 * @phpstan-type MutationInputFieldConfig InputFieldConfig
 	 *
-	 * @phpstan-type MutationOutputFieldConfig array{
-	 *   type:string|array<string,string|array<string,string|array<string,string>>>,
-	 *   description:callable():string,
-	 *   args?:array<string,array{
-	 *     type:string|array<string,string|array<string,string|array<string,string>>>,
-	 *     description:callable():string,
-	 *     defaultValue?:mixed
-	 *   }>,
-	 *   resolve?:callable,
-	 *   deprecationReason?:callable():string
-	 * }
+	 * @phpstan-type MutationOutputFieldConfig FieldConfig
 	 *
 	 * @phpstan-type MutationTypeConfig array{
-	 *   description:callable():string,
-	 *   eagerlyLoadType:bool,
-	 *   inputFields:array<string,MutationInputFieldConfig>,
-	 *   outputFields:array<string,MutationOutputFieldConfig>,
-	 *   mutateAndGetPayload:callable(array<string,mixed>,\WPGraphQL\AppContext,\GraphQL\Type\Definition\ResolveInfo):array<string,mixed>,
+	 *   description?: callable(): string,
+	 *   eagerlyLoadType?: bool,
+	 *   deprecationReason?: callable(): string,
+	 *   inputFields?: array<string,MutationInputFieldConfig>,
+	 *   outputFields?: array<string,MutationOutputFieldConfig>,
+	 *   mutateAndGetPayload: callable(array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): array<string,mixed>,
+	 *   auth?: FieldAuthConfig,
+	 *   isPrivate?: bool,
+	 *   allowFieldUnderscores?: bool,
+	 *   complexity?: callable(int, array<string,mixed>): int,
+	 *   visible?: callable(): bool,
+	 *   argsMapper?: callable(array<string,mixed>, \GraphQL\Type\Definition\FieldDefinition, \GraphQL\Language\AST\FieldNode, mixed): mixed,
 	 * }
+	 *
+	 * @phpstan-type MutationTypeConfigResult MutationTypeConfig&BaseTypeConfig&array{inputFields: array<string,MutationInputFieldConfig>, outputFields: array<string,MutationOutputFieldConfig>}
 	 *
 	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<MutationTypeConfig>
 	 *
@@ -88,7 +86,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 		/**
 		 * {@inheritDoc}
 		 *
-		 * @return MutationTypeConfig
+		 * @return MutationTypeConfigResult
 		 */
 		protected function get_type_config(): array {
 			$config                        = parent::get_type_config();

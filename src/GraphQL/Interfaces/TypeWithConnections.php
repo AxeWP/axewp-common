@@ -17,24 +17,33 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithConnecti
 	/**
 	 * Interface - TypeWithConnections
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
+	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type FieldAuthConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type InputFieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithInputFields
 	 *
-	 * @phpstan-type ConnectionConfigArgs array{
-	 *   type: string|array<string,string|array<string,string|array<string,string>>>,
-	 *   description: callable(): string,
-	 *   defaultValue?: mixed
-	 * }
+	 * @phpstan-type ConnectionConfigArgs InputFieldConfig
 	 *
 	 * @phpstan-type ConnectionConfig array{
 	 *   toType: string,
-	 *   description: callable():string,
-	 *   args?: array<string,ConnectionConfigArgs>,
-	 *   connectionInterfaces?: string[],
+	 *   description?: callable(): string,
+	 *   deprecationReason?: callable(): string,
+	 *   resolve?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   resolveCursor?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
 	 *   oneToOne?: bool,
-	 *   resolve?: callable
+	 *   connectionTypeName?: string,
+	 *   connectionArgs?: array<string,ConnectionConfigArgs>,
+	 *   connectionFields?: array<string,FieldConfig>,
+	 *   edgeFields?: array<string,FieldConfig>,
+	 *   connectionInterfaces?: string[],
+	 *   includeDefaultInterfaces?: bool,
+	 *   queryClass?: class-string,
+	 *   auth?: FieldAuthConfig,
+	 *   isPrivate?: bool,
+	 *   allowFieldUnderscores?: bool,
+	 *   complexity?: callable(int, array<string,mixed>): int,
+	 *   visible?: callable(): bool,
+	 *   argsMapper?: callable(array<string,mixed>, \GraphQL\Type\Definition\FieldDefinition, \GraphQL\Language\AST\FieldNode, mixed): mixed,
 	 * }
-	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
 	 */
 	interface TypeWithConnections extends GraphQLType {
 		/**

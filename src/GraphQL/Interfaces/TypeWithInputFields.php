@@ -17,11 +17,9 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithInputFie
 	/**
 	 * Interface - TypeWithInputFields.
 	 *
-	 * @phpstan-type InputFieldConfig array{
-	 *   type:string|array<string,string|array<string,string|array<string,string>>>,
-	 *   description: callable(): string,
-	 *   defaultValue?:string
-	 * }
+	 * @phpstan-import-type FieldConfigArgs from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 *
+	 * @phpstan-type InputFieldConfig FieldConfigArgs
 	 */
 	interface TypeWithInputFields extends GraphQLType {
 		/**

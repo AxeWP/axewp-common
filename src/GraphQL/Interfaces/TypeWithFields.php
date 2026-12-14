@@ -17,23 +17,37 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithFields' 
 	/**
 	 * Interface - TypeWithFields.
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
+	 * @phpstan-type FieldType string|array<'list_of'|'non_null',string|array<'list_of'|'non_null',string|array<'list_of'|'non_null',string>>>
 	 *
 	 * @phpstan-type FieldConfigArgs array{
-	 *   type:string|array<string,string|array<string,string|array<string,string>>>,
-	 *   description:callable(): string,
-	 *   defaultValue?:mixed
+	 *   type: FieldType,
+	 *   description?: callable(): string,
+	 *   defaultValue?: mixed,
+	 *   deprecationReason?: callable(): string,
+	 * }
+	 *
+	 * @phpstan-type FieldAuthConfig array{
+	 *   callback?: callable(\GraphQL\Type\Definition\FieldDefinition, string, mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo, ?callable): bool,
+	 *   allowedCaps?: string[],
+	 *   allowedRoles?: string[],
+	 *   errorMessage?: string,
 	 * }
 	 *
 	 * @phpstan-type FieldConfig array{
-	 *   type:string|array<string,string|array<string,string|array<string,string>>>,
-	 *   description:callable(): string,
-	 *   args?:array<string,FieldConfigArgs>,
-	 *   resolve?:callable,
-	 *   deprecationReason?:callable(): string,
+	 *   type: FieldType,
+	 *   description?: callable(): string,
+	 *   args?: array<string,FieldConfigArgs>,
+	 *   resolve?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   deprecationReason?: callable(): string,
+	 *   auth?: FieldAuthConfig,
+	 *   isPrivate?: bool,
+	 *   allowFieldUnderscores?: bool,
+	 *   complexity?: callable(int, array<string,mixed>): int,
+	 *   visible?: callable(): bool,
+	 *   argsMapper?: callable(array<string,mixed>, \GraphQL\Type\Definition\FieldDefinition, \GraphQL\Language\AST\FieldNode, mixed): mixed,
+	 *   isPreviewable?: bool,
+	 *   previewResolve?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo, array<string,mixed>): mixed,
 	 * }
-	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
 	 */
 	interface TypeWithFields extends GraphQLType {
 		/**
