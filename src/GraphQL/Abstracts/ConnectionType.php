@@ -19,33 +19,39 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ConnectionType' ) ) {
 	/**
 	 * Class - ConnectionType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
+	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type FieldAuthConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type InputFieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithInputFields
 	 *
-	 * @phpstan-type ConnectionArgsConfig array{
-	 *  type: string|array<string,string|array<string,string|array<string,string>>>,
-	 *  description: callable():string,
-	 *  defaultValue?: mixed
-	 * }
+	 * @phpstan-type ConnectionArgsConfig InputFieldConfig
 	 *
-	 * @phpstan-type ConnectionFieldConfig array{
-	 *   type: string|array<string,string | array<string,string>>,
-	 *   description: callable():string,
-	 *   args?: array<string,ConnectionArgsConfig>,
-	 *   resolve?: callable,
-	 *   deprecationReason?: callable():string,
-	 * }
+	 * @phpstan-type ConnectionFieldConfig FieldConfig
 	 *
 	 * @phpstan-type ConnectionConfig array{
 	 *   fromType: string,
 	 *   fromFieldName: string,
-	 *   resolve: callable,
+	 *   toType: string,
+	 *   description?: callable(): string,
+	 *   deprecationReason?: callable(): string,
+	 *   resolve?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   resolveCursor?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
 	 *   oneToOne?: bool,
-	 *   toType?: string,
+	 *   connectionTypeName?: string,
 	 *   connectionArgs?: array<string,ConnectionArgsConfig>,
 	 *   connectionFields?: array<string,ConnectionFieldConfig>,
+	 *   edgeFields?: array<string,ConnectionFieldConfig>,
+	 *   connectionInterfaces?: string[],
+	 *   includeDefaultInterfaces?: bool,
+	 *   queryClass?: class-string,
+	 *   auth?: FieldAuthConfig,
+	 *   isPrivate?: bool,
+	 *   allowFieldUnderscores?: bool,
+	 *   complexity?: callable(int, array<string,mixed>): int,
+	 *   visible?: callable(): bool,
+	 *   argsMapper?: callable(array<string,mixed>, \GraphQL\Type\Definition\FieldDefinition, \GraphQL\Language\AST\FieldNode, mixed): mixed,
+	 *   isPreviewable?: bool,
+	 *   previewResolve?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo, array<string,mixed>): mixed,
 	 * }
-	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
 	 */
 	abstract class ConnectionType implements GraphQLType {
 		/**

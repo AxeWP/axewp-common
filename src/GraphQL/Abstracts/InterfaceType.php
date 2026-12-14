@@ -21,23 +21,23 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 	/**
 	 * Class - InterfaceType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
-	 *
 	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
 	 * @phpstan-import-type ConnectionConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithConnections
+	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
 	 *
 	 * @phpstan-type InterfaceTypeConfig array{
-	 *  description:callable():string,
-	 *  eagerlyLoadType: bool,
-	 *  fields: callable():array<string,FieldConfig>,
-	 *  connections?: array<string,ConnectionConfig>,
-	 *  resolveType: callable,
-	 *  interfaces?: string[],
+	 *   description?: callable(): string,
+	 *   eagerlyLoadType?: bool,
+	 *   fields: callable(): array<string,FieldConfig>,
+	 *   resolveType?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   resolveValue?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   interfaces?: string[],
+	 *   connections?: array<string,ConnectionConfig>,
 	 * }
 	 *
-	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<InterfaceTypeConfig>
+	 * @phpstan-type InterfaceTypeConfigResult InterfaceTypeConfig&BaseTypeConfig&array{resolveType: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed}
 	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
+	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<InterfaceTypeConfig>
 	 */
 	abstract class InterfaceType extends Type implements TypeWithFields {
 		/**
@@ -62,6 +62,8 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 
 		/**
 		 * {@inheritDoc}
+		 *
+		 * @return InterfaceTypeConfigResult
 		 */
 		protected function get_type_config(): array {
 			$config                = parent::get_type_config();

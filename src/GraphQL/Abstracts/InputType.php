@@ -19,19 +19,20 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InputType' ) ) {
 	/**
 	 * Class - InputType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
-	 *
 	 * @phpstan-import-type InputFieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithInputFields
+	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
 	 *
 	 * @phpstan-type InputTypeConfig array{
-	 *  description: callable():string,
-	 *  eagerlyLoadType: bool,
-	 *  fields: callable():array<string,InputFieldConfig>,
+	 *   description?: callable(): string,
+	 *   eagerlyLoadType?: bool,
+	 *   fields: callable(): array<string,InputFieldConfig>,
+	 *   isOneOf?: bool,
+	 *   parseValue?: callable(array<string,mixed>): mixed,
 	 * }
 	 *
-	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<InputTypeConfig>
+	 * @phpstan-type InputTypeConfigResult InputTypeConfig&BaseTypeConfig
 	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
+	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<InputTypeConfig>
 	 */
 	abstract class InputType extends Type implements TypeWithInputFields {
 		/**
@@ -44,7 +45,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InputType' ) ) {
 		/**
 		 * {@inheritDoc}
 		 *
-		 * @return InputTypeConfig
+		 * @return InputTypeConfigResult
 		 */
 		protected function get_type_config(): array {
 			$config           = parent::get_type_config();

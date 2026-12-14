@@ -19,18 +19,19 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\UnionType' ) ) {
 	/**
 	 * Class - UnionType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
+	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
 	 *
 	 * @phpstan-type UnionTypeConfig array{
-	 *   description:callable():string,
-	 *   eagerlyLoadType: bool,
+	 *   description?: callable(): string,
+	 *   eagerlyLoadType?: bool,
 	 *   typeNames: string[],
-	 *   resolveType: callable,
+	 *   resolveType?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   resolveValue?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
 	 * }
 	 *
-	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<UnionTypeConfig>
+	 * @phpstan-type UnionTypeConfigResult UnionTypeConfig&BaseTypeConfig&array{resolveType: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed}
 	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
+	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<UnionTypeConfig>
 	 */
 	abstract class UnionType extends Type {
 		use TypeResolverTrait;
@@ -52,7 +53,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\UnionType' ) ) {
 		/**
 		 * {@inheritDoc}
 		 *
-		 * @return UnionTypeConfig
+		 * @return UnionTypeConfigResult
 		 */
 		protected function get_type_config(): array {
 			$config              = parent::get_type_config();

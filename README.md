@@ -7,6 +7,7 @@
 ## Requirements
 
 - PHP 8.2+
+- WPGraphQL 2.21.0+ (for all functionality)
 
 ## Installation
 

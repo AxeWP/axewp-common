@@ -17,23 +17,23 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\EnumType' ) ) {
 	/**
 	 * Class - EnumType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
+	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
 	 *
 	 * @phpstan-type EnumValueConfig array{
-	 *   description:callable():string,
-	 *   value:mixed,
-	 *   deprecationReason?:callable():string
+	 *   value?: mixed,
+	 *   description?: callable(): string,
+	 *   deprecationReason?: callable(): string,
 	 * }
 	 *
 	 * @phpstan-type EnumTypeConfig array{
-	 *  description: callable():string,
-	 *  eagerlyLoadType: bool,
-	 *  values:array<string,EnumValueConfig>,
+	 *   description?: callable(): string,
+	 *   eagerlyLoadType?: bool,
+	 *   values: array<string,EnumValueConfig>,
 	 * }
 	 *
-	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<EnumTypeConfig>
+	 * @phpstan-type EnumTypeConfigResult EnumTypeConfig&BaseTypeConfig
 	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
+	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<EnumTypeConfig>
 	 */
 	abstract class EnumType extends Type {
 		/**
@@ -53,7 +53,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\EnumType' ) ) {
 		/**
 		 * {@inheritDoc}
 		 *
-		 * @return EnumTypeConfig
+		 * @return EnumTypeConfigResult
 		 */
 		protected function get_type_config(): array {
 			$config = parent::get_type_config();

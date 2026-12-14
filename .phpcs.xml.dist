@@ -48,7 +48,10 @@
 	<config name="minimum_wp_version" value="6.9" />
 
 	<!-- Included rulesets -->
-	<rule ref="WPGraphQL" />
+	<rule ref="WPGraphQL">
+		<!-- Fixed upstream, so probably no-longer needed for good type inheritance. -->
+		<exclude name="SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation" />
+	</rule>
 
 	<!-- Exclude unnecessary and noisy rules from tests -->
 	<rule ref="Generic.Files.OneObjectStructurePerFile.MultipleFound">

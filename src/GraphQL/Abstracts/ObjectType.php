@@ -21,23 +21,25 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ObjectType' ) ) {
 	/**
 	 * Class - ObjectType
 	 *
-	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
-	 *
 	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
 	 * @phpstan-import-type ConnectionConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithConnections
+	 * @phpstan-import-type BaseTypeConfig from \AxeWP\Common\GraphQL\Abstracts\Type
 	 *
 	 * @phpstan-type ObjectTypeConfig array{
-	 *   description:callable():string,
-	 *   eagerlyLoadType: bool,
-	 *   fields: callable():array<string,FieldConfig>,
-	 *   connections?: array<string,ConnectionConfig>,
-	 *   resolveType?: callable,
+	 *   description?: callable(): string,
+	 *   eagerlyLoadType?: bool,
+	 *   fields: callable(): array<string,FieldConfig>,
 	 *   interfaces?: string[],
+	 *   connections?: array<string,ConnectionConfig>,
+	 *   model?: class-string,
+	 *   isTypeOf?: callable(mixed, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): (bool|\GraphQL\Deferred|null),
+	 *   resolveField?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
+	 *   argsMapper?: callable(array<string,mixed>, \GraphQL\Type\Definition\FieldDefinition, \GraphQL\Language\AST\FieldNode, mixed): mixed,
 	 * }
 	 *
-	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<ObjectTypeConfig>
+	 * @phpstan-type ObjectTypeConfigResult ObjectTypeConfig&BaseTypeConfig
 	 *
-	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
+	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<ObjectTypeConfig>
 	 */
 	abstract class ObjectType extends Type implements TypeWithFields {
 		/**
@@ -50,7 +52,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ObjectType' ) ) {
 		/**
 		 * {@inheritDoc}
 		 *
-		 * @return ObjectTypeConfig
+		 * @return ObjectTypeConfigResult
 		 */
 		protected function get_type_config(): array {
 			$config = parent::get_type_config();
