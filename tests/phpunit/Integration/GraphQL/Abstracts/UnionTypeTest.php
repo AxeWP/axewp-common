@@ -114,9 +114,9 @@ final class UnionTypeTest extends TestCase {
 	}
 
 	/**
-	 * Test that union types are included in the schema even when unreferenced.
+	 * Test that union types aren't loaded eagerly by default.
 	 */
-	public function test_union_type_is_eagerly_loaded(): void {
+	public function test_union_type_is_not_eagerly_loaded(): void {
 		self::register_member_types();
 
 		$instance = new ConcreteUnionTypeTestDouble();
@@ -137,7 +137,7 @@ final class UnionTypeTest extends TestCase {
 		$actual = graphql( [ 'query' => $query ] );
 
 		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
-		$this->assertContains( 'TestUnionType', array_column( $actual['data']['__schema']['types'], 'name' ) );
+		$this->assertNotContains( 'TestUnionType', array_column( $actual['data']['__schema']['types'], 'name' ) );
 	}
 
 	/**
