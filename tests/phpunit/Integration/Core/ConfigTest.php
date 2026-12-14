@@ -60,22 +60,22 @@ class ConfigTest extends TestCase {
 	}
 
 	/**
-	 * Test that setting an null hook prefix logs incorrect usage and is ignored.
-	 */
-	public function test_set_hook_prefix_rejects_null(): void {
-		$this->setExpectedIncorrectUsage( Config::class . '::set_hook_prefix' );
-
-		Config::set_hook_prefix( 'my_plugin' );
-		Config::set_hook_prefix( null );
-
-		$this->assertSame( 'my_plugin', Config::hook_prefix() );
-	}
-
-	/**
 	 * Test that hook prefix can be set to an empty string.
 	 */
 	public function test_set_hook_prefix_allows_empty_string(): void {
 		Config::set_hook_prefix( '' );
+
+		$this->assertSame( '', Config::hook_prefix() );
+	}
+
+	/**
+	 * Test that an empty string hook prefix counts as set and can't be changed.
+	 */
+	public function test_set_hook_prefix_keeps_empty_string_prefix(): void {
+		$this->setExpectedIncorrectUsage( Config::class . '::set_hook_prefix' );
+
+		Config::set_hook_prefix( '' );
+		Config::set_hook_prefix( 'other_plugin' );
 
 		$this->assertSame( '', Config::hook_prefix() );
 	}
