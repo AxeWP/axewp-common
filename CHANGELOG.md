@@ -4,6 +4,51 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to a modified version of [Semantic Versioning](./README.md#updating-and-versioning).
 
+## [0.5.0](https://github.com/AxeWP/axewp-common/compare/v0.4.1...v0.5.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* use new syntax ([#114](https://github.com/AxeWP/axewp-common/issues/114))
+* describe WPGraphQL 2.21 config in the type shapes ([#112](https://github.com/AxeWP/axewp-common/issues/112))
+* use instance methods ([#110](https://github.com/AxeWP/axewp-common/issues/110))
+* harden `Config` hook prefix handling ([#109](https://github.com/AxeWP/axewp-common/issues/109))
+* don't load union types eagerly by default ([#107](https://github.com/AxeWP/axewp-common/issues/107))
+* drop the type name from `ConnectionType` ([#106](https://github.com/AxeWP/axewp-common/issues/106))
+* don't load interface types eagerly by default ([#105](https://github.com/AxeWP/axewp-common/issues/105))
+* let plugins load `AutoloaderTrait` by path before Composer ([#102](https://github.com/AxeWP/axewp-common/issues/102))
+
+### Features
+
+* allow resolve_type to return null ([#113](https://github.com/AxeWP/axewp-common/issues/113)) ([8513b01](https://github.com/AxeWP/axewp-common/commit/8513b01c29b63aa6a3850893600fa787a6fe285a))
+* describe WPGraphQL 2.21 config in the type shapes ([#112](https://github.com/AxeWP/axewp-common/issues/112)) ([5126244](https://github.com/AxeWP/axewp-common/commit/5126244836e2250ff98d5ac6599601256a3d3e59))
+* don't load interface types eagerly by default ([#105](https://github.com/AxeWP/axewp-common/issues/105)) ([7621c7e](https://github.com/AxeWP/axewp-common/commit/7621c7eacc2749c4127db9a8c9ffd9bf1ce35f4c))
+* don't load union types eagerly by default ([#107](https://github.com/AxeWP/axewp-common/issues/107)) ([c06736a](https://github.com/AxeWP/axewp-common/commit/c06736a4491ef2321f7955feced67f38e25868a2))
+* drop the type name from `ConnectionType` ([#106](https://github.com/AxeWP/axewp-common/issues/106)) ([e8ae666](https://github.com/AxeWP/axewp-common/commit/e8ae6664337f6296ad8d7a7fc7e9aae7ad7004f6))
+* use instance methods ([#110](https://github.com/AxeWP/axewp-common/issues/110)) ([7a62e44](https://github.com/AxeWP/axewp-common/commit/7a62e44cff5c3e8ef6cbc27f2cdfb631cfb876a8))
+
+
+### Bug Fixes
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#101](https://github.com/AxeWP/axewp-common/issues/101)) ([207df45](https://github.com/AxeWP/axewp-common/commit/207df45a88b3348aa5f8329618430e5cec36db85))
+* **deps-dev:** bump the composer-dev-minor-patch group with 2 updates ([#97](https://github.com/AxeWP/axewp-common/issues/97)) ([efb21a6](https://github.com/AxeWP/axewp-common/commit/efb21a664dd474be2c5ccc041c0329b534459ddd))
+* **deps-dev:** bump the npm-dev-minor-patch group with 5 updates ([#99](https://github.com/AxeWP/axewp-common/issues/99)) ([c8f3287](https://github.com/AxeWP/axewp-common/commit/c8f32877eb1505382de77b241baaa44b8b39e1fc))
+* harden `Config` hook prefix handling ([#109](https://github.com/AxeWP/axewp-common/issues/109)) ([aa47a24](https://github.com/AxeWP/axewp-common/commit/aa47a24260ad4a3d025687a85928480a5a7d9d53))
+* let plugins load `AutoloaderTrait` by path before Composer ([#102](https://github.com/AxeWP/axewp-common/issues/102)) ([45a29d2](https://github.com/AxeWP/axewp-common/commit/45a29d2539ccad0abe8f341cb6afb1ba7a63ca2a))
+* loosen GraphQL Type restrictions ([#103](https://github.com/AxeWP/axewp-common/issues/103)) ([c03d35a](https://github.com/AxeWP/axewp-common/commit/c03d35a0a77516a8e00b4533061449b5e1625761))
+
+
+### Miscellaneous Chores
+
+* **ci:** bump googleapis/release-please-action ([#117](https://github.com/AxeWP/axewp-common/issues/117)) ([2373b51](https://github.com/AxeWP/axewp-common/commit/2373b516721bda06ec104f5d03948a85a040b23c))
+* **ci:** bump the github-actions-updates group with 8 updates ([#98](https://github.com/AxeWP/axewp-common/issues/98)) ([6649dac](https://github.com/AxeWP/axewp-common/commit/6649dac622e107f91028a4e4790970dd2d23bdbb))
+* prerelease cleanup ([#116](https://github.com/AxeWP/axewp-common/issues/116)) ([cecdf79](https://github.com/AxeWP/axewp-common/commit/cecdf798cd5a1f497386a80d2839e892549e48ee))
+
+
+### Code Refactoring
+
+* use new syntax ([#114](https://github.com/AxeWP/axewp-common/issues/114)) ([31eefb3](https://github.com/AxeWP/axewp-common/commit/31eefb3edb62360425270cabb2434901c284f078))
+
 ## [0.4.1](https://github.com/AxeWP/axewp-common/compare/v0.4.0...v0.4.1) (2026-11-30)
 
 
