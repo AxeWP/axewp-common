@@ -57,7 +57,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\Type' ) ) {
 		/**
 		 * Whether the type should be loaded eagerly by WPGraphQL. Defaults to false.
 		 *
-		 * Eager load should only be necessary for types that are not referenced directly (e.g. in Unions, Interfaces ).
+		 * Eager load should only be necessary for types that nothing references directly, e.g. object types only reachable through an interface.
 		 */
 		protected static function should_load_eagerly(): bool {
 			return false;
