@@ -111,10 +111,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.3', '8.2']
-        wp: ['7.0', '6.9', '6.8', '6.7', '6.6']
+        php: ['8.5', '8.4', '8.3', '8.2']
+        wp: ['7.2', '7.1', '7.0', '6.9']
         include: # Track coverage on the latest version only.
-          - wp: '7.0'
+          - wp: '7.2'
             php: '8.5'
             coverage: true
     with:

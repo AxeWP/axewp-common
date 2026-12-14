@@ -12,7 +12,7 @@
  * Version:     0.0.1
  * Author:      AxePress Development
  * License:     GPL-3.0-or-later
- * Requires at least: 6.6
+ * Requires at least: 6.9
  * Requires PHP: 8.2
  * WPGraphQL at least: 2.4.0
  */
