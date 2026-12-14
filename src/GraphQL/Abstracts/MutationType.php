@@ -38,7 +38,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 	 * }
 	 *
 	 * @phpstan-type MutationTypeConfig array{
-	 *   description:callable():string,
+	 *   description?:callable():string,
 	 *   eagerlyLoadType:bool,
 	 *   inputFields:array<string,MutationInputFieldConfig>,
 	 *   outputFields:array<string,MutationOutputFieldConfig>,
@@ -94,6 +94,11 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
 			$config['inputFields']         = static::get_input_fields();
 			$config['outputFields']        = static::get_output_fields();
 			$config['mutateAndGetPayload'] = static::mutate_and_get_payload();
+
+			// WPGraphQL only falls back to its default mutation description when there's none.
+			if ( '' === static::get_description() ) {
+				unset( $config['description'] );
+			}
 
 			return $config;
 		}

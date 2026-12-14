@@ -145,4 +145,11 @@ final class ConnectionTypeTest extends TestCase {
 		$this->assertContains( 'includedArg', $where_field_names );
 		$this->assertNotContains( 'excludedArg', $where_field_names );
 	}
+
+	/**
+	 * Verifies other classes can read a subset of the connection args.
+	 */
+	public function test_get_connection_args_is_public(): void {
+		$this->assertSame( [ 'includedArg' ], array_keys( ConcreteConnectionTypeTestDouble::get_connection_args( [ 'includedArg' ] ) ) );
+	}
 }

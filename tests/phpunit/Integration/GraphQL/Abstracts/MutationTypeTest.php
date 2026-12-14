@@ -117,4 +117,17 @@ final class MutationTypeTest extends TestCase {
 		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
 		$this->assertSame( 'received:hello', $actual['data']['testMutation']['result'] );
 	}
+
+	/**
+	 * Verifies a mutation without a description gets WPGraphQL's default one.
+	 */
+	public function test_mutation_without_description_gets_default_description(): void {
+		$actual = graphql( [ 'query' => '{ __schema { mutationType { fields { name description } } } }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
+
+		$fields = array_column( $actual['data']['__schema']['mutationType']['fields'], 'description', 'name' );
+
+		$this->assertSame( 'The TestMutation mutation', $fields['testMutation'] );
+	}
 }
