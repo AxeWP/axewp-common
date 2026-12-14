@@ -9,7 +9,6 @@ declare( strict_types = 1 );
 
 namespace AxeWP\Common\Tests\Integration\GraphQL\Abstracts;
 
-use AxeWP\Common\Core\Config;
 use AxeWP\Common\GraphQL\Abstracts\ConnectionType;
 use AxeWP\Common\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -18,13 +17,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * Connection type test double that registers a connection with a filtered subset of its args.
  */
 final class ConcreteConnectionTypeTestDouble extends ConnectionType {
-	/**
-	 * @return non-empty-string
-	 */
-	protected static function type_name(): string {
-		return 'Post';
-	}
-
 	/**
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
@@ -46,14 +38,13 @@ final class ConcreteConnectionTypeTestDouble extends ConnectionType {
 	 */
 	public function register(): void {
 		register_graphql_connection(
-			self::get_connection_config(
-				[
-					'fromType'       => 'RootQuery',
-					'fromFieldName'  => 'testConnection',
-					'resolve'        => static fn () => null,
-					'connectionArgs' => self::get_connection_args( [ 'includedArg' ] ),
-				]
-			)
+			[
+				'fromType'       => 'RootQuery',
+				'toType'         => 'Post',
+				'fromFieldName'  => 'testConnection',
+				'resolve'        => static fn () => null,
+				'connectionArgs' => self::get_connection_args( [ 'includedArg' ] ),
+			]
 		);
 	}
 }
@@ -69,8 +60,6 @@ final class ConnectionTypeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		Config::set_hook_prefix( 'test_graphql' );
-
 		// Enable public introspection for schema queries.
 		$settings                                 = get_option( 'graphql_general_settings', [] );
 		$settings['public_introspection_enabled'] = 'on';
@@ -82,13 +71,12 @@ final class ConnectionTypeTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		\WPGraphQL::clear_schema();
-		Config::$hook_prefix = '';
 
 		parent::tearDown();
 	}
 
 	/**
-	 * Verifies the connection defaults to the type name as `toType` and only exposes the filtered args.
+	 * Verifies the connection is registered and only exposes the filtered args.
 	 */
 	public function test_connection_is_registered_with_filtered_args(): void {
 		$instance = new ConcreteConnectionTypeTestDouble();
