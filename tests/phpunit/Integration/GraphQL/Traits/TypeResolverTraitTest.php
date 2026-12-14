@@ -57,13 +57,10 @@ class TypeResolverTraitTest extends TestCase {
 	}
 
 	/**
-	 * Test that resolve_type throws when type resolution fails.
+	 * Test that resolve_type returns null when no type name is resolved.
 	 */
-	public function test_resolve_type_throws_when_resolution_fails(): void {
-		$this->expectException( \UnexpectedValueException::class );
-		$this->expectExceptionMessage( 'failed to resolve' );
-
-		( new TypeResolverTraitTestDouble() )->call_resolve_type( [] );
+	public function test_resolve_type_returns_null_when_no_type_name_is_resolved(): void {
+		$this->assertNull( ( new TypeResolverTraitTestDouble() )->call_resolve_type( [] ) );
 	}
 
 	/**
