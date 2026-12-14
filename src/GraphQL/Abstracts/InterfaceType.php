@@ -60,12 +60,5 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 
 			return $config;
 		}
-
-		/**
-		 * {@inheritDoc}
-		 */
-		protected static function should_load_eagerly(): bool {
-			return true;
-		}
 	}
 }

@@ -192,9 +192,9 @@ final class InterfaceTypeTest extends TestCase {
 	}
 
 	/**
-	 * Test that interface types are included in the schema even when unreferenced.
+	 * Test that interface types aren't loaded eagerly by default.
 	 */
-	public function test_interface_type_is_eagerly_loaded(): void {
+	public function test_interface_type_is_not_eagerly_loaded(): void {
 		$instance = new ConcreteInterfaceTypeTestDouble();
 		$instance->init();
 		\WPGraphQL::clear_schema();
@@ -213,7 +213,7 @@ final class InterfaceTypeTest extends TestCase {
 		$actual = graphql( [ 'query' => $query ] );
 
 		$this->assertArrayNotHasKey( 'errors', $actual, 'GraphQL response should not contain errors.' );
-		$this->assertContains( 'TestInterfaceType', array_column( $actual['data']['__schema']['types'], 'name' ) );
+		$this->assertNotContains( 'TestInterfaceType', array_column( $actual['data']['__schema']['types'], 'name' ) );
 	}
 
 	/**
