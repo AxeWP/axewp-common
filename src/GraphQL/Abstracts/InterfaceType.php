@@ -9,7 +9,9 @@ declare( strict_types = 1 );
 
 namespace AxeWP\Common\GraphQL\Abstracts;
 
+use AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
 use AxeWP\Common\GraphQL\Interfaces\TypeWithFields;
+use AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
@@ -22,12 +24,14 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 	 * phpcs:disable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation -- PHPStan formatting.
 	 *
 	 * @phpstan-import-type FieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
+	 * @phpstan-import-type ConnectionConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithConnections
 	 *
 	 * @phpstan-type InterfaceTypeConfig array{
 	 *  description:callable():string,
 	 *  eagerlyLoadType: bool,
-	 *  fields: array<string,FieldConfig>,
-	 *  resolveType?: callable,
+	 *  fields: callable():array<string,FieldConfig>,
+	 *  connections?: array<string,ConnectionConfig>,
+	 *  resolveType: callable,
 	 *  interfaces?: string[],
 	 * }
 	 *
@@ -40,22 +44,36 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InterfaceType' ) ) {
 		 * {@inheritDoc}
 		 */
 		public function register(): void {
-			register_graphql_interface_type( static::get_type_name(), static::get_type_config() );
+			register_graphql_interface_type( static::get_type_name(), $this->get_type_config() );
+		}
+
+		/**
+		 * Resolves a value to the concrete GraphQL type that implements the interface.
+		 *
+		 * Override it, e.g. with `TypeResolverTrait`, to resolve the type yourself. Returning null is the same as registering the interface without a `resolveType`.
+		 *
+		 * @param mixed $value The value from the resolver of the parent field.
+		 *
+		 * @return mixed The resolved GraphQL type, or null.
+		 */
+		protected function resolve_type( $value ) {
+			return null;
 		}
 
 		/**
 		 * {@inheritDoc}
 		 */
-		protected static function get_type_config(): array {
-			$config           = parent::get_type_config();
-			$config['fields'] = static::get_fields();
+		protected function get_type_config(): array {
+			$config                = parent::get_type_config();
+			$config['fields']      = $this->get_fields( ... );
+			$config['resolveType'] = $this->resolve_type( ... );
 
-			if ( method_exists( static::class, 'resolve_type' ) ) {
-				$config['resolveType'] = static::resolve_type( ... );
+			if ( $this instanceof TypeWithConnections ) {
+				$config['connections'] = $this->get_connections();
 			}
 
-			if ( method_exists( static::class, 'get_interfaces' ) ) {
-				$config['interfaces'] = static::get_interfaces();
+			if ( $this instanceof TypeWithInterfaces ) {
+				$config['interfaces'] = $this->get_interfaces();
 			}
 
 			return $config;

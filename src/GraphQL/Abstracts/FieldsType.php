@@ -41,7 +41,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\FieldsType' ) ) {
 		 * Register Fields to the GraphQL Schema.
 		 */
 		public function register(): void {
-			register_graphql_fields( static::get_type_name(), static::get_fields() );
+			register_graphql_fields( static::get_type_name(), $this->get_fields() );
 		}
 	}
 }

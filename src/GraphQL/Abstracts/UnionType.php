@@ -40,13 +40,13 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\UnionType' ) ) {
 		 *
 		 * @return string[]
 		 */
-		abstract protected static function get_possible_types(): array;
+		abstract protected function get_possible_types(): array;
 
 		/**
 		 * {@inheritDoc}
 		 */
 		public function register(): void {
-			register_graphql_union_type( static::get_type_name(), static::get_type_config() );
+			register_graphql_union_type( static::get_type_name(), $this->get_type_config() );
 		}
 
 		/**
@@ -54,11 +54,11 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\UnionType' ) ) {
 		 *
 		 * @return UnionTypeConfig
 		 */
-		protected static function get_type_config(): array {
+		protected function get_type_config(): array {
 			$config              = parent::get_type_config();
-			$config['typeNames'] = static::get_possible_types();
+			$config['typeNames'] = $this->get_possible_types();
 
-			$config['resolveType'] = static::resolve_type( ... );
+			$config['resolveType'] = $this->resolve_type( ... );
 
 			return $config;
 		}

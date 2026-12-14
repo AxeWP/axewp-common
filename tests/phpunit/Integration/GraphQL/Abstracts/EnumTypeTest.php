@@ -28,7 +28,7 @@ final class ConcreteEnumTypeTestDouble extends EnumType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_description(): string {
+	protected function get_description(): string {
 		return 'Test enum type';
 	}
 
@@ -37,7 +37,7 @@ final class ConcreteEnumTypeTestDouble extends EnumType {
 	 *
 	 * @return array<string,array{value:string,description:callable():string}>
 	 */
-	protected static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'VALUE_A' => [
 				'value'       => 'a',

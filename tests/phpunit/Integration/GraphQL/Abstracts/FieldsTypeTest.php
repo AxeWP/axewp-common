@@ -30,7 +30,7 @@ final class ConcreteFieldsTypeTestDouble extends FieldsType {
 	 *
 	 * @return array<string,array{type:string,description:callable():string}>
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'testField' => [
 				'type'        => 'String',

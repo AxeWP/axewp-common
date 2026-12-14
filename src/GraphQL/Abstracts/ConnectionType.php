@@ -65,7 +65,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ConnectionType' ) ) {
 		/**
 		 * Returns a filtered array of connection args.
 		 *
-		 * @param ?string[] $filter_by an array of specific connections to return.
+		 * @param ?non-falsy-string[] $filter_by an array of specific connections to return.
 		 *
 		 * @return array<string,ConnectionArgsConfig>
 		 */
@@ -78,6 +78,15 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ConnectionType' ) ) {
 
 			$filtered_args = [];
 			foreach ( $filter_by as $filter ) {
+				if ( ! isset( $connection_args[ $filter ] ) ) {
+					_doing_it_wrong(
+						__METHOD__,
+						sprintf( '%1$s has no connection arg named "%2$s".', esc_html( static::class ), esc_html( $filter ) ),
+						'0.5.0'
+					);
+					continue;
+				}
+
 				$filtered_args[ $filter ] = $connection_args[ $filter ];
 			}
 

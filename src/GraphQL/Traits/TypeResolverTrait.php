@@ -27,7 +27,7 @@ if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeResolverTrait' ) ) {
 		 *
 		 * @param mixed $value The value from the resolver of the parent field.
 		 */
-		abstract protected static function get_resolved_type_name( $value ): ?string;
+		abstract protected function get_resolved_type_name( $value ): ?string;
 
 		/**
 		 * The type resolver function used in the `resolveType` callback of the GraphQL type.
@@ -37,8 +37,8 @@ if ( ! trait_exists( '\\AxeWP\\Common\\GraphQL\\Traits\\TypeResolverTrait' ) ) {
 		 * @return TypeDef The resolved type definition.
 		 * @throws \UnexpectedValueException If the resolved type name is empty or isn't a registered type.
 		 */
-		protected static function resolve_type( $value ) {
-			$type_name = static::get_resolved_type_name( $value );
+		protected function resolve_type( $value ) {
+			$type_name = $this->get_resolved_type_name( $value );
 
 			if ( empty( $type_name ) ) {
 				throw new \UnexpectedValueException(

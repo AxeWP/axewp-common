@@ -29,6 +29,6 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithInputFie
 		 *
 		 * @return array<string,InputFieldConfig>
 		 */
-		public static function get_fields(): array;
+		public function get_fields(): array;
 	}
 }

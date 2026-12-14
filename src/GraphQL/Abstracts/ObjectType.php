@@ -9,7 +9,9 @@ declare( strict_types = 1 );
 
 namespace AxeWP\Common\GraphQL\Abstracts;
 
+use AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
 use AxeWP\Common\GraphQL\Interfaces\TypeWithFields;
+use AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
@@ -27,7 +29,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ObjectType' ) ) {
 	 * @phpstan-type ObjectTypeConfig array{
 	 *   description:callable():string,
 	 *   eagerlyLoadType: bool,
-	 *   fields: array<string,FieldConfig>,
+	 *   fields: callable():array<string,FieldConfig>,
 	 *   connections?: array<string,ConnectionConfig>,
 	 *   resolveType?: callable,
 	 *   interfaces?: string[],
@@ -42,7 +44,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ObjectType' ) ) {
 		 * {@inheritDoc}
 		 */
 		public function register(): void {
-			register_graphql_object_type( static::get_type_name(), static::get_type_config() );
+			register_graphql_object_type( static::get_type_name(), $this->get_type_config() );
 		}
 
 		/**
@@ -50,17 +52,17 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ObjectType' ) ) {
 		 *
 		 * @return ObjectTypeConfig
 		 */
-		protected static function get_type_config(): array {
+		protected function get_type_config(): array {
 			$config = parent::get_type_config();
 
-			$config['fields'] = static::get_fields();
+			$config['fields'] = $this->get_fields( ... );
 
-			if ( method_exists( static::class, 'get_connections' ) ) {
-				$config['connections'] = static::get_connections();
+			if ( $this instanceof TypeWithConnections ) {
+				$config['connections'] = $this->get_connections();
 			}
 
-			if ( method_exists( static::class, 'get_interfaces' ) ) {
-				$config['interfaces'] = static::get_interfaces();
+			if ( $this instanceof TypeWithInterfaces ) {
+				$config['interfaces'] = $this->get_interfaces();
 			}
 
 			return $config;

@@ -23,6 +23,6 @@ if ( ! interface_exists( '\\AxeWP\\Common\\GraphQL\\Interfaces\\TypeWithInterfac
 		 *
 		 * @return string[]
 		 */
-		public static function get_interfaces(): array;
+		public function get_interfaces(): array;
 	}
 }

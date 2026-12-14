@@ -140,4 +140,13 @@ final class ConnectionTypeTest extends TestCase {
 	public function test_get_connection_args_is_public(): void {
 		$this->assertSame( [ 'includedArg' ], array_keys( ConcreteConnectionTypeTestDouble::get_connection_args( [ 'includedArg' ] ) ) );
 	}
+
+	/**
+	 * Verifies an unknown arg is skipped and flagged, instead of passing a null config to WPGraphQL.
+	 */
+	public function test_get_connection_args_skips_unknown_args(): void {
+		$this->setExpectedIncorrectUsage( ConnectionType::class . '::get_connection_args' );
+
+		$this->assertSame( [ 'includedArg' ], array_keys( ConcreteConnectionTypeTestDouble::get_connection_args( [ 'includedArg', 'missingArg' ] ) ) );
+	}
 }

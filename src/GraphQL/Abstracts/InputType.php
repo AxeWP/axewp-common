@@ -26,7 +26,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InputType' ) ) {
 	 * @phpstan-type InputTypeConfig array{
 	 *  description: callable():string,
 	 *  eagerlyLoadType: bool,
-	 *  fields: array<string,InputFieldConfig>,
+	 *  fields: callable():array<string,InputFieldConfig>,
 	 * }
 	 *
 	 * @extends \AxeWP\Common\GraphQL\Abstracts\Type<InputTypeConfig>
@@ -38,7 +38,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InputType' ) ) {
 		 * {@inheritDoc}
 		 */
 		public function register(): void {
-			register_graphql_input_type( static::get_type_name(), static::get_type_config() );
+			register_graphql_input_type( static::get_type_name(), $this->get_type_config() );
 		}
 
 		/**
@@ -46,9 +46,9 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InputType' ) ) {
 		 *
 		 * @return InputTypeConfig
 		 */
-		protected static function get_type_config(): array {
+		protected function get_type_config(): array {
 			$config           = parent::get_type_config();
-			$config['fields'] = static::get_fields();
+			$config['fields'] = $this->get_fields( ... );
 
 			return $config;
 		}
