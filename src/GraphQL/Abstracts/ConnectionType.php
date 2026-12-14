@@ -10,7 +10,6 @@ declare( strict_types = 1 );
 namespace AxeWP\Common\GraphQL\Abstracts;
 
 use AxeWP\Common\GraphQL\Interfaces\GraphQLType;
-use AxeWP\Common\GraphQL\Traits\TypeNameTrait;
 
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
@@ -49,8 +48,6 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ConnectionType' ) ) {
 	 * phpcs:enable SlevomatCodingStandard.Namespaces.FullyQualifiedClassNameInAnnotation
 	 */
 	abstract class ConnectionType implements GraphQLType {
-		use TypeNameTrait;
-
 		/**
 		 * {@inheritDoc}
 		 */
@@ -64,22 +61,6 @@ if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ConnectionType' ) ) {
 		 * @return array<string,ConnectionArgsConfig>
 		 */
 		abstract protected static function connection_args(): array;
-
-		/**
-		 * Gets the $config array used to register the connection to the GraphQL type.
-		 *
-		 * @param ConnectionConfig $config The connection config array.
-		 *
-		 * @return ConnectionConfig
-		 */
-		protected static function get_connection_config( $config ): array {
-			return array_merge(
-				[
-					'toType' => static::get_type_name(),
-				],
-				$config
-			);
-		}
 
 		/**
 		 * Returns a filtered array of connection args.
