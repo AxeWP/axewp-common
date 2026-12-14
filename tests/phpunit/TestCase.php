@@ -9,7 +9,9 @@ declare( strict_types = 1 );
 
 namespace AxeWP\Common\Tests;
 
+use AxeWP\Common\Core\Config;
 use ReflectionClass;
+use ReflectionProperty;
 use WP_UnitTestCase;
 
 /**
@@ -83,4 +85,11 @@ abstract class TestCase extends WP_UnitTestCase {
 	}
 
 	// Add any common setup or utility methods for tests here.
+
+	/**
+	 * Clears the hook prefix, so the next test can set its own.
+	 */
+	protected static function reset_hook_prefix(): void {
+		( new ReflectionProperty( Config::class, 'hook_prefix' ) )->setValue( null, null );
+	}
 }

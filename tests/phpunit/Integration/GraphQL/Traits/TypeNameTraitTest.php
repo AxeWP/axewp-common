@@ -49,7 +49,7 @@ class TypeNameTraitTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		remove_all_filters( 'test_graphql_type_prefix' );
-		Config::$hook_prefix = '';
+		self::reset_hook_prefix();
 
 		parent::tearDown();
 	}

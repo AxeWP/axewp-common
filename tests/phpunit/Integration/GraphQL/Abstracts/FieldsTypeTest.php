@@ -69,7 +69,7 @@ class FieldsTypeTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		\WPGraphQL::clear_schema();
-		Config::$hook_prefix = '';
+		self::reset_hook_prefix();
 
 		parent::tearDown();
 	}
