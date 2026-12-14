@@ -16,17 +16,81 @@
 composer require axepress/axewp-common
 ```
 
+It's recommended that plugins prefix the library with [Strauss](https://github.com/BrianHenryIE/strauss) and load it from their `vendor-prefixed/` directory. That gives each plugin its own copy, so per-plugin state like `Config::set_hook_prefix()`, which can only be set once, doesn't collide with another plugin's.
+
+Run Strauss on every `composer install` and `composer update`:
+
+```json
+{
+  "extra": {
+    "strauss": {
+      "target_directory": "vendor-prefixed",
+      "namespace_prefix": "MyPlugin\\Vendor\\",
+      "classmap_prefix": "MyPlugin_",
+      "constant_prefix": "MY_PLUGIN_VENDOR_",
+      "delete_vendor_packages": true,
+      "packages": [ "axepress/axewp-common" ],
+      "exclude_from_prefix": {
+        "namespaces": [ "WPGraphQL\\" ]
+      }
+    }
+  },
+  "scripts": {
+    "strauss-install": [
+      "test -f ./bin/strauss.phar || curl --create-dirs -o bin/strauss.phar -L -C - https://github.com/BrianHenryIE/strauss/releases/download/{version}/strauss.phar"
+    ],
+    "prefix-namespaces": [
+      "@strauss-install",
+      "@php bin/strauss.phar",
+      "@composer dump-autoload"
+    ],
+    "post-install-cmd": "@prefix-namespaces",
+    "post-update-cmd": "@prefix-namespaces"
+  }
+}
+```
+
+`exclude_from_prefix` keeps references to WPGraphQL's classes pointing at the WPGraphQL plugin.
+
+### Bootstrapping a plugin
+
+A plugin's autoloader runs before Composer's, so it loads `AutoloaderTrait` by path. That file is missing whenever the Composer dependencies are, so check for it first and show a notice of your own:
+
+```php
+$trait_file = MY_PLUGIN_DIR . 'vendor-prefixed/axepress/axewp-common/src/Core/AutoloaderTrait.php';
+
+if ( ! is_readable( $trait_file ) ) {
+	// Show your own "run `composer install`" notice.
+	return;
+}
+
+require_once $trait_file;
+
+final class Autoloader {
+	use Vendor\AxeWP\Common\Core\AutoloaderTrait;
+
+	public static function autoload(): bool {
+		return self::require_autoloader( MY_PLUGIN_DIR . 'vendor-prefixed/autoload.php' )
+			&& self::require_autoloader( MY_PLUGIN_DIR . 'vendor/autoload.php' );
+	}
+
+	private static function get_autoloader_error_message(): string {
+		return __( 'My Plugin: The Composer autoloader was not found. Run `composer install`.', 'my-plugin' );
+	}
+}
+```
+
 ## What's Included
 
 ### Core (`src/Core/`)
 
-| Class / Trait       | Description                                      |
-| ------------------- | ------------------------------------------------ |
-| `Config`            | Hook prefix configuration for plugin integration |
-| `AbstractEncryptor` | Base class for encryption utilities              |
-| `AssetLoaderTrait`  | Script, style, and script-module registration    |
-| `AutoloaderTrait`   | Custom class autoloading                         |
-| `VIPHelpers`        | Wrappers for VIP-only functions, with fallbacks  |
+| Class / Trait       | Description                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `Config`            | Hook prefix configuration for plugin integration                   |
+| `AbstractEncryptor` | Base class for encryption utilities                                |
+| `AssetLoaderTrait`  | Script, style, and script-module registration                      |
+| `AutoloaderTrait`   | Loads Composer autoloaders, with an admin notice if one is missing |
+| `VIPHelpers`        | Wrappers for VIP-only functions, with fallbacks                    |
 
 #### Encrypting values
 

@@ -21,7 +21,7 @@ if ( ! interface_exists( TypeWithConnections::class ) ) { // @codeCoverageIgnore
 	 * @phpstan-import-type FieldAuthConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithFields
 	 * @phpstan-import-type InputFieldConfig from \AxeWP\Common\GraphQL\Interfaces\TypeWithInputFields
 	 *
-	 * @phpstan-type ConnectionConfigArgs InputFieldConfig
+	 * @phpstan-type ConnectionArgsConfig InputFieldConfig
 	 *
 	 * @phpstan-type ConnectionConfig array{
 	 *   toType: string,
@@ -31,7 +31,7 @@ if ( ! interface_exists( TypeWithConnections::class ) ) { // @codeCoverageIgnore
 	 *   resolveCursor?: callable(mixed, array<string,mixed>, \WPGraphQL\AppContext, \GraphQL\Type\Definition\ResolveInfo): mixed,
 	 *   oneToOne?: bool,
 	 *   connectionTypeName?: string,
-	 *   connectionArgs?: array<string,ConnectionConfigArgs>,
+	 *   connectionArgs?: array<string,ConnectionArgsConfig>,
 	 *   connectionFields?: array<string,FieldConfig>,
 	 *   edgeFields?: array<string,FieldConfig>,
 	 *   connectionInterfaces?: string[],
