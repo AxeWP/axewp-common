@@ -21,13 +21,6 @@ final class ConcreteFieldsTypeTestDouble extends FieldsType {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function type_name(): string {
-		return 'TestFieldsType';
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
 	public static function get_type_name(): string {
 		return 'Post';
 	}
