@@ -23,7 +23,7 @@ final class AutoloaderTraitAnalyzer {
 	/**
 	 * {@inheritDoc}
 	 */
-	protected static function get_autoloader_error_message(): string {
+	private static function get_autoloader_error_message(): string {
 		return 'Autoloader is missing.';
 	}
 }

@@ -40,6 +40,29 @@ final class AutoloaderTraitTestDouble {
 }
 
 /**
+ * Test double for AutoloaderTrait, with a private `get_autoloader_error_message()`.
+ */
+final class AutoloaderTraitPrivateTestDouble {
+	use AutoloaderTrait;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	private static function get_autoloader_error_message(): string {
+		return 'Private trait test autoloader message';
+	}
+
+	/**
+	 * Calls require_autoloader().
+	 *
+	 * @param string $autoloader_file The autoloader file path.
+	 */
+	public static function call_require_autoloader( string $autoloader_file ): bool {
+		return self::require_autoloader( $autoloader_file );
+	}
+}
+
+/**
  * Class - AutoloaderTraitTest
  */
 #[CoversClass( AutoloaderTrait::class )]
@@ -76,6 +99,17 @@ class AutoloaderTraitTest extends TestCase {
 
 		$this->setExpectedIncorrectUsage( AutoloaderTraitTestDouble::class );
 		$this->expectOutputRegex( '/Trait test autoloader message/' );
+		do_action( 'admin_notices' );
+	}
+
+	/**
+	 * Tests the notice uses a private `get_autoloader_error_message()` implementation.
+	 */
+	public function test_missing_autoloader_notice_uses_private_error_message(): void {
+		$this->assertFalse( AutoloaderTraitPrivateTestDouble::call_require_autoloader( '/tmp/does-not-exist/private-autoload.php' ) );
+
+		$this->setExpectedIncorrectUsage( AutoloaderTraitPrivateTestDouble::class );
+		$this->expectOutputRegex( '/Private trait test autoloader message/' );
 		do_action( 'admin_notices' );
 	}
 }
