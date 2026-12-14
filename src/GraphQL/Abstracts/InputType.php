@@ -14,7 +14,7 @@ use AxeWP\Common\GraphQL\Interfaces\TypeWithInputFields;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\InputType' ) ) {
+if ( ! class_exists( InputType::class ) ) {
 
 	/**
 	 * Class - InputType

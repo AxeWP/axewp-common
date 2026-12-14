@@ -14,7 +14,7 @@ use AxeWP\Common\GraphQL\Interfaces\GraphQLType;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\ConnectionType' ) ) {
+if ( ! class_exists( ConnectionType::class ) ) {
 
 	/**
 	 * Class - ConnectionType

@@ -12,7 +12,7 @@ namespace AxeWP\Common\Core;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
-if ( ! class_exists( '\\AxeWP\\Common\\Core\\Config' ) ) { // @codeCoverageIgnore
+if ( ! class_exists( Config::class ) ) { // @codeCoverageIgnore
 	/**
 	 * Class - Config
 	 */

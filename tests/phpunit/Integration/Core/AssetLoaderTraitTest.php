@@ -31,14 +31,14 @@ final class AssetLoaderTraitTestDouble {
 	/**
 	 * Calls register_script().
 	 *
-	 * @param string            $handle     The script handle.
-	 * @param string            $filename   The asset filename.
-	 * @param array<int,string> $deps       The script dependencies.
-	 * @param ?string           $ver        The asset version.
-	 * @param bool              $in_footer  Whether to print in the footer.
+	 * @param string                   $handle     The script handle.
+	 * @param string                   $filename   The asset filename.
+	 * @param array<int,string>        $deps       The script dependencies.
+	 * @param ?string                  $ver        The asset version.
+	 * @param array<string,mixed>|bool $args The script args, or whether to print in the footer.
 	 */
-	public function call_register_script( string $handle, string $filename, array $deps = [], ?string $ver = null, bool $in_footer = true ): bool {
-		return $this->register_script( $handle, $filename, $deps, $ver, $in_footer );
+	public function call_register_script( string $handle, string $filename, array $deps = [], ?string $ver = null, array|bool $args = true ): bool {
+		return $this->register_script( $handle, $filename, $deps, $ver, $args );
 	}
 
 	/**
@@ -61,9 +61,10 @@ final class AssetLoaderTraitTestDouble {
 	 * @param string                                                $filename The asset filename.
 	 * @param array<int, string|array{id: string, import?: string}> $deps     The module dependencies.
 	 * @param ?string                                               $ver      The asset version.
+	 * @param array<string,mixed>                                   $args     The module args.
 	 */
-	public function call_register_script_module( string $handle, string $filename, array $deps = [], ?string $ver = null ): bool {
-		return $this->register_script_module( $handle, $filename, $deps, $ver );
+	public function call_register_script_module( string $handle, string $filename, array $deps = [], ?string $ver = null, array $args = [] ): bool {
+		return $this->register_script_module( $handle, $filename, $deps, $ver, $args );
 	}
 
 	/**
@@ -291,6 +292,50 @@ class AssetLoaderTraitTest extends TestCase {
 	}
 
 	/**
+	 * Tests that register_script prints in the footer by default.
+	 */
+	public function test_register_script_defaults_to_footer(): void {
+		$loader = new AssetLoaderTraitTestDouble();
+
+		$this->create_asset( 'footer.js', '// footer' );
+
+		$this->assertTrue( $loader->call_register_script( 'test-footer', 'footer' ) );
+		$this->assertSame( 1, wp_scripts()->get_data( 'test-footer', 'group' ) );
+
+		$this->assertTrue( $loader->call_register_script( 'test-header', 'footer', [], null, false ) );
+		$this->assertFalse( wp_scripts()->get_data( 'test-header', 'group' ) );
+	}
+
+	/**
+	 * Tests that register_script passes script args through, keeping the footer default.
+	 */
+	public function test_register_script_passes_args(): void {
+		$loader = new AssetLoaderTraitTestDouble();
+
+		$this->create_asset( 'deferred.js', '// deferred' );
+
+		$this->assertTrue(
+			$loader->call_register_script(
+				'test-deferred',
+				'deferred',
+				[],
+				null,
+				[
+					'strategy'      => 'defer',
+					'fetchpriority' => 'low',
+				]
+			)
+		);
+
+		$this->assertSame( 'defer', wp_scripts()->get_data( 'test-deferred', 'strategy' ) );
+		$this->assertSame( 'low', wp_scripts()->get_data( 'test-deferred', 'fetchpriority' ) );
+		$this->assertSame( 1, wp_scripts()->get_data( 'test-deferred', 'group' ) );
+
+		$this->assertTrue( $loader->call_register_script( 'test-deferred-header', 'deferred', [], null, [ 'in_footer' => false ] ) );
+		$this->assertFalse( wp_scripts()->get_data( 'test-deferred-header', 'group' ) );
+	}
+
+	/**
 	 * Tests that register_style fails with no file.
 	 */
 	public function test_register_style_fails_without_asset_file(): void {
@@ -373,13 +418,41 @@ class AssetLoaderTraitTest extends TestCase {
 	}
 
 	/**
+	 * Tests that register_script_module passes the module args through.
+	 */
+	public function test_register_script_module_passes_args(): void {
+		$loader = new AssetLoaderTraitTestDouble();
+
+		$this->create_asset( 'priority.js', '// priority' );
+
+		$this->assertTrue(
+			$loader->call_register_script_module(
+				'test-priority',
+				'priority',
+				[],
+				null,
+				[
+					'in_footer'     => true,
+					'fetchpriority' => 'high',
+				]
+			)
+		);
+
+		$registered = $this->get_registered_script_modules();
+
+		$this->assertArrayHasKey( 'test-priority', $registered );
+		$this->assertTrue( $registered['test-priority']['in_footer'] );
+		$this->assertSame( 'high', $registered['test-priority']['fetchpriority'] );
+	}
+
+	/**
 	 * Reads the private registry out of WP_Script_Modules.
 	 *
 	 * There is no public accessor for registered (as opposed to enqueued) modules,
 	 * and asserting on the printed import map would test WordPress rather than the
 	 * dependency normalisation this covers.
 	 *
-	 * @return array<string, array{version:string|false, dependencies:array<int, array{id:string, import?:string}>}> The registered modules.
+	 * @return array<string, array{version:string|false, dependencies:array<int, array{id:string, import?:string}>, in_footer?:bool, fetchpriority?:string}> The registered modules.
 	 */
 	private function get_registered_script_modules(): array {
 		$modules    = wp_script_modules();
@@ -388,7 +461,7 @@ class AssetLoaderTraitTest extends TestCase {
 		/**
 		 * The registry keyed by module ID.
 		 *
-		 * @var array<string, array{version:string|false, dependencies:array<int, array{id:string, import?:string}>}> $registered
+		 * @var array<string, array{version:string|false, dependencies:array<int, array{id:string, import?:string}>, in_footer?:bool, fetchpriority?:string}> $registered
 		 */
 		$registered = $reflection->getValue( $modules );
 

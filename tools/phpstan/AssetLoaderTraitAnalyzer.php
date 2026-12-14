@@ -24,6 +24,8 @@ final class AssetLoaderTraitAnalyzer {
 	 * Constructor.
 	 */
 	public function __construct() {
-		// this is a stub.
+		$this->plugin_dir = __DIR__ . '/';
+		$this->plugin_url = 'https://example.com/';
+		$this->assets_dir = 'build';
 	}
 }

@@ -14,7 +14,7 @@ namespace AxeWP\Common\Core;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\Core\\AbstractEncryptor' ) ) {
+if ( ! class_exists( AbstractEncryptor::class ) ) {
 	/**
 	 * Class - AbstractEncryptor
 	 */
@@ -77,7 +77,7 @@ if ( ! class_exists( '\\AxeWP\\Common\\Core\\AbstractEncryptor' ) ) {
 		 *
 		 * @return string|\WP_Error The encrypted value, or an error if it can't be encrypted.
 		 */
-		public static function encrypt( string $raw_value ): string|\WP_Error {
+		public static function encrypt( #[\SensitiveParameter] string $raw_value ): string|\WP_Error {
 			$keys = static::get_keys();
 
 			if ( is_wp_error( $keys ) ) {

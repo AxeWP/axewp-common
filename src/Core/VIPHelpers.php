@@ -12,7 +12,7 @@ namespace AxeWP\Common\Core;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
-if ( ! class_exists( '\\AxeWP\\Common\\Core\\VIPHelpers' ) ) { // @codeCoverageIgnore
+if ( ! class_exists( VIPHelpers::class ) ) { // @codeCoverageIgnore
 	/**
 	 * Class - VIPHelpers
 	 */

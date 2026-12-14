@@ -15,7 +15,7 @@ use WPGraphQL\AppContext;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\MutationType' ) ) {
+if ( ! class_exists( MutationType::class ) ) {
 
 	/**
 	 * Class - MutationType

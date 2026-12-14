@@ -15,7 +15,7 @@ use AxeWP\Common\GraphQL\Traits\TypeNameTrait;
 // Bail if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( '\\AxeWP\\Common\\GraphQL\\Abstracts\\Type' ) ) {
+if ( ! class_exists( Type::class ) ) {
 
 	/**
 	 * Class - Type
