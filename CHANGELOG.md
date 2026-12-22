@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to a modified version of [Semantic Versioning](./README.md#updating-and-versioning).
 
+## [0.5.1](https://github.com/AxeWP/axewp-common/compare/v0.5.0...v0.5.1) (2026-12-22)
+
+
+### Miscellaneous Chores
+
+* **ci:** bump the github-actions-updates group with 2 updates ([#118](https://github.com/AxeWP/axewp-common/issues/118)) ([8bc0e7d](https://github.com/AxeWP/axewp-common/commit/8bc0e7dbed64f56f4703eac25f4b02af9739f3fd))
+
 ## [0.5.0](https://github.com/AxeWP/axewp-common/compare/v0.4.1...v0.5.0) (2026-12-14)
 
 
