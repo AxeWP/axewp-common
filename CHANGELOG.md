@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to a modified version of [Semantic Versioning](./README.md#updating-and-versioning).
 
+## [0.5.1](https://github.com/AxeWP/axewp-common/compare/v0.5.0...v0.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump axepress/wp-graphql-stubs ([#120](https://github.com/AxeWP/axewp-common/issues/120)) ([d4aae0a](https://github.com/AxeWP/axewp-common/commit/d4aae0a7704a20a5d8c0b19e8122a66686e25fd7))
+* **deps-dev:** bump the npm-dev-minor-patch group with 4 updates ([#121](https://github.com/AxeWP/axewp-common/issues/121)) ([edeee5b](https://github.com/AxeWP/axewp-common/commit/edeee5bb641f69703a2bf5750757c8a5f8c9da35))
+
+
+### Miscellaneous Chores
+
+* **ci:** bump the github-actions-updates group with 2 updates ([#118](https://github.com/AxeWP/axewp-common/issues/118)) ([8bc0e7d](https://github.com/AxeWP/axewp-common/commit/8bc0e7dbed64f56f4703eac25f4b02af9739f3fd))
+
 ## [0.5.0](https://github.com/AxeWP/axewp-common/compare/v0.4.1...v0.5.0) (2026-12-14)
 
 
