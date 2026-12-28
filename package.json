@@ -23,14 +23,14 @@
 	"devDependencies": {
 		"@axepress/plugin-infra": "^0.4.0",
 		"@graphql-inspector/cli": "^8.0.1",
-		"@wordpress/env": "^12.3.0",
-		"@wordpress/prettier-config": "^5.3.0",
+		"@wordpress/env": "^12.4.1",
+		"@wordpress/prettier-config": "^5.4.1",
 		"graphql": "^16.15.0",
 		"graphql-schema-linter": "^3.0.1",
 		"lefthook": "^2.3.3",
-		"lint-staged": "^17.7.0",
+		"lint-staged": "^17.7.1",
 		"prettier": "npm:wp-prettier@^3",
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	},
 	"allowScripts": {
 		"fs-ext-extra-prebuilt@2.2.7": true,
